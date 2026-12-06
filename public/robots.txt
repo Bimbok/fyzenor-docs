@@ -2,6 +2,37 @@ User-agent: *
 Allow: /
 Allow: /Sample/
 Allow: /fyzenor.png
+Allow: /banner.png
+Allow: /og-banner.jpg
 Allow: /llms.txt
+Allow: /llms-full.txt
+
+# AI Search & Assistant Crawlers
+User-agent: GPTBot
+Allow: /
+
+User-agent: OAI-SearchBot
+Allow: /
+
+User-agent: ChatGPT-User
+Allow: /
+
+User-agent: ClaudeBot
+Allow: /
+
+User-agent: Anthropic-AI
+Allow: /
+
+User-agent: PerplexityBot
+Allow: /
+
+User-agent: Google-Extended
+Allow: /
+
+User-agent: Applebot-Extended
+Allow: /
+
+User-agent: CCBot
+Allow: /
 
 Sitemap: https://fyzenor.vercel.app/sitemap.xml

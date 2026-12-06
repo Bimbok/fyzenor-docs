@@ -1334,7 +1334,10 @@ end)`}
                 Official Lua Plugins ↗
               </a>
               <a href="/llms.txt" target="_blank" rel="noreferrer">
-                llms.txt Specification ↗
+                llms.txt Quick Reference ↗
+              </a>
+              <a href="/llms-full.txt" target="_blank" rel="noreferrer">
+                llms-full.txt Complete Reference ↗
               </a>
               <button onClick={() => onNavigateToDoc("community")}>MIT License</button>
             </div>

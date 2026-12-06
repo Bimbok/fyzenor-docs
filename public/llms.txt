@@ -1,390 +1,101 @@
-# Fyzenor - Exhaustive System Reference & Technical Documentation
+# Fyzenor
 
-This document contains the complete page-by-page reference for **Fyzenor**, a lightweight, high-performance terminal user interface (TUI) file manager written in modern C++17. It details features, installation instructions, keyboard keymaps, the Trash specification, async tasks, threading architecture, theme configurator parameters, and troubleshooting guides.
+> Fyzenor (v4.4.0) is a fast, modular C++17 terminal file manager (`ncursesw`) featuring synchronized Kitty Graphics media previews (DEC Mode 2026), a 2D Grid Media & File Details Inspector (`V`), an embedded Lua 5.4/5.5 plugin runtime, native Neovim integration (`fyzenor.nvim`), interactive shell auto-cd wrappers (`--shell-init`), visual disk usage analysis (`U`), non-blocking task queues (`w`), and Freedesktop.org multi-partition trash (`d`/`T`/`u`).
 
----
+This file provides a token-efficient quick reference for AI assistants and automated agents. For the complete, unabridged manual (full TOML schemas, Lua API, Neovim opts, keymaps, and modular C++17 architecture), read `https://fyzenor.vercel.app/llms-full.txt`.
 
-## PAGE 1: OVERVIEW & FEATURES
+## Machine-Readable & Canonical Links
 
-### Core Philosophy
-Fyzenor is built to bridge the gap between the raw power of the command line and the visual feedback of modern GUIs. It uses a decoupled multi-threaded architecture to ensure heavy I/O operations never block the user interface.
+- [Complete Technical Reference (llms-full.txt)](https://fyzenor.vercel.app/llms-full.txt): Unabridged single-file Markdown reference for LLMs
+- [Documentation Website](https://fyzenor.vercel.app/): Interactive handbook, search palette, and virtual keymap
+- [GitHub Repository](https://github.com/Bimbok/fyzenor): Source code, releases, and issue tracker
+- [Official Lua Plugins](https://github.com/Bimbok/fyzenor-plugins): Community extensions (Zoxide, Git, JSON previewer)
+- [Sitemap](https://fyzenor.vercel.app/sitemap.xml): XML sitemap for search & indexing engines
 
-### Key Features
-1. **Three-Column Miller Layout**:
-   - Left Column: Pinned Bookmarks panel.
-   - Middle Column: Active browser pane showing directories, metadata, file sizes, and modification dates.
-   - Right Column: Live previews showing code snippets, video/audio details, file information, and images (via Kitty Graphics Protocol).
-2. **Asynchronous I/O Offloading**:
-   - Copying, moving, zipping, extraction, and trashing operations are offloaded to background threads (`std::thread`).
-   - NCurses TUI drawing loops run completely non-blocking, maintaining 0ms input latency even during heavy bulk operations.
-3. **Smart Copy Resumption (Delta Overwrite)**:
-   - Tracks interrupted transfers and resumes writing block-by-block.
-   - If conflicts arise, prompts choices: `[r]eplace`, `[o]verwrite if older`, `[s]kip`, or `[a]sk`.
-4. **Compliance-Tested Multi-Partition Trash**:
-   - Complies with Freedesktop.org Desktop Trash Can Specification.
-   - Uses zero-copy local renames on the same partition, falling back to secure permanent deletion prompts when trash directories are unsupported (FAT/NTFS/Read-Only mounts).
-5. **Block Device Mounts**:
-   - Built-in overlay to mount and browse external USB flash drives and Android mobile phones (MTP).
-6. **Global Shell Macros**:
-   - Run terminal commands locally inside directories. Use `$f` for the highlighted file path, `$s` for selected item buffers, and `&` at the end to execute commands in the background without UI blockages.
+## Quick Start & Installation (v4.4.0)
 
----
-
-## PAGE 2: QUICK START & INSTALLATION
-
-### 1. Dependencies
-Before compiling or running Fyzenor, install the required packages for your system:
-
-#### Debian / Ubuntu / Mint
 ```bash
-sudo apt update
-sudo apt install build-essential libncursesw5-dev ffmpeg zip bat xclip wl-copy ripgrep
-```
-
-#### Fedora / RedHat
-```bash
-sudo dnf update
-sudo dnf install gcc gcc-c++ make ncurses-devel ffmpeg zip bat xclip wl-clipboard ripgrep
-```
-
-#### Arch Linux / Manjaro
-```bash
-sudo pacman -Sy
-sudo pacman -S base-devel ncurses ffmpeg zip bat xclip wl-clipboard ripgrep
-```
-
-#### Android (Termux)
-```bash
-pkg update
-pkg install clang cmake ndk-sysroot ncurses-utils ffmpeg zip bat ripgrep
-```
-
----
-
-### 2. Installation Script
-Fyzenor provides an automated setup script that detects Termux vs. standard Linux environments, handles prefix variables, bypasses `sudo` prompts when appropriate, builds from source, and installs the binary to path:
-```bash
+# Automated install / update (Linux, macOS, Termux)
 curl -fsSL https://raw.githubusercontent.com/Bimbok/fyzenor/main/install.sh | bash
-```
 
----
-
-### 3. Manual Compilation
-To compile manually from source:
-```bash
+# Manual CMake build & unit tests
 git clone https://github.com/Bimbok/fyzenor.git
 cd fyzenor
-cmake -B build -DCMAKE_BUILD_TYPE=Release
-cmake --build build
-# Run local binary
-./fyzenor
+cmake -S . -B build -DCMAKE_BUILD_TYPE=Release
+cmake --build build -j$(nproc)
+ctest --test-dir build --output-on-failure
+./build/fyzenor
+
+# Uninstall
+./uninstall.sh          # Remove binaries, man page, and desktop entry
+./uninstall.sh --purge  # Also remove ~/.config/fyzenor, ~/.cache/fyzenor, ~/.fm_pins
 ```
 
----
+## CLI & Shell Auto-CD (`--shell-init`)
 
-### 4. Installation Troubleshooting
-- **Filesystem Compilation Errors**:
-  If compiling on GCC versions older than GCC 9, append `-lstdc++fs` to link libraries manually if `std::filesystem` is missing.
-- **NCurses Locale & Icons Clashing**:
-  If icons or folders render as strange glyphs (e.g. `?` or block characters), verify your system locale supports wide characters:
-  ```bash
-  locale
-  ```
-  Ensure your active shell environment variables set `LANG=en_US.UTF-8` or equivalent.
-- **Nerd Font Requirement**:
-  Fyzenor renders folder and file icons using Nerd Font glyphs. Configure your terminal application to use any Nerd Font (e.g. FiraCode, Hack, or JetBrainsMono Nerd Font) to display TUI icons cleanly.
-
----
-
-## PAGE 3: KEYBOARD CONTROLS & SHORTCUTS
-
-Fyzenor employs Vim-style keystrokes for efficient, mouse-free directory navigation and file manipulation.
-
-### Category: Navigation
-- `h` : Navigates back to the parent directory.
-- `j` : Moves highlighted selection down.
-- `k` : Moves highlighted selection up.
-- `l` : Opens current file in editor (respects `$EDITOR` variable) or enters highlighted directory.
-- `g` : Jumps instantly to the top of the active file listing.
-- `G` : Jumps instantly to the bottom of the active file listing.
-- `Tab` : Switches focus between Bookmarks sidebar list and active directory panel.
-
-### Category: Selection
-- `Space` : Toggles selection state of highlighted file or folder.
-- `v` : Toggles selection state of highlighted file or folder.
-- `a` : Selects all files and folders in the current directory view.
-
-### Category: File Operations
-- `d` : Moves all selected/highlighted items to Trash (runs asynchronously in a background thread).
-- `D` : Permanently deletes items (bypasses Trash).
-- `u` : Undoes last Trash action, restoring items to original absolute paths.
-- `c` : Copies highlighted item's absolute path to clipboard.
-- `y` : Yanks (copies) selected/highlighted items to clipboard buffer.
-- `x` : Cuts selected/highlighted items to clipboard buffer.
-- `p` : Pastes items (spawns async task manager worker).
-- `Shift+Y` : Pastes absolute symbolic links pointing to yanked files.
-- `r` : Rename current file / Bulk rename selected items / Restore highlighted items if inside Trash Manager.
-- `n` : Creates new empty file in current directory.
-- `N` : Creates new directory folder.
-- `z` : Compresses selected items into a `.zip` archive asynchronously.
-- `e` : Extracts highlighted archive / Empties partition trash bins if inside Trash Manager.
-
-### Category: Views & Overlays
-- `w` : Opens the Asynchronous Task Manager.
-- `T` : Opens the Trash Manager.
-- `m` : Opens Block Devices & MTP Mounts manager.
-- `F2` : Toggles Dual-Pane mode (split-screen side-by-side files lists).
-- `F3` : Toggles Preview Pane visibility (normal mode only).
-- `F4` : Toggles Parent/Sidebar Pane visibility (normal mode only).
-- `Ctrl+G` : Grows currently active pane width (Dual-Pane mode only).
-- `Ctrl+B` / `Ctrl+H` : Shrinks currently active pane width (Dual-Pane mode only).
-- `F5` / `Ctrl+R` : Reloads current directory / Refreshes file listings.
-- `s` : Cycles sorting modes: Name -> Size (Desc) -> Date Modified (Desc).
-- `P` : Pins current directory path to bookmarks.
-- `:` : Launches global shell command prompt.
-- `?` : Opens help menu keymap overlay.
-- `Esc` : Closes active overlay window / cancels search.
-
----
-
-## PAGE 4: TRASH DEEP DIVE
-
-### Architecture Overview
-Fyzenor incorporates a Freedesktop.org Desktop Trash Can Specification compliant subsystem to manage deletions safely. 
-
-1. **Partition-Local Trash Folders**:
-   To avoid slow, byte-copying operations when deleting on external drives (USB sticks, SSD partitions, external mounts), Fyzenor moves files to:
-   - `<mount_root>/.Trash-<uid>/files/`
-   Associated metadata files are written in standard formats to:
-   - `<mount_root>/.Trash-<uid>/info/`
-   This leverages the filesystem's instant constant-time metadata rename `std::filesystem::rename`.
-2. **Primary Drive Home Trash**:
-   Deletions on the primary partition move files to:
-   - `~/.local/share/Trash/files/`
-   - `~/.local/share/Trash/info/[file].trashinfo`
-
-### Metadata Format (`.trashinfo` Specification)
-Each deleted item creates a matching `.trashinfo` metadata file containing path translations and deletion timestamps:
-```ini
-[Trash Info]
-Path=/home/bimbok/shared/important_docs/invoice.pdf
-DeletionDate=2026-07-05T20:14:05
+```bash
+fyzenor [directory]              # Open TUI at directory (defaults to CWD)
+fyzenor --version                # Print "Fyzenor version 4.4.0"
+fyzenor --help                   # Show CLI flags
+fyzenor --shell-init <shell>     # Emit wrapper function (bash|zsh|fish|nu)
 ```
 
-### Fallback Permanent Deletion
-On filesystems lacking UNIX file permission flags (FAT, NTFS, or read-only mounts), local trash directories cannot be initialized. Fyzenor catches this error state and prompts:
-`"Trash not supported. Delete permanently? (y/n)"`
+Shell wrapper setup so quitting with `q` syncs your terminal working directory (`Q` quits without changing directories):
 
-### Asynchronous AsyncTask Workers
-Move-to-trash operations are handled by background threads. When bulk-deleting large collections, a thread worker performs standard folder traversals and moves in the background, preventing UI lockups.
+```bash
+# Bash (~/.bashrc) or Zsh (~/.zshrc)
+eval "$(fyzenor --shell-init bash)" # or zsh
 
----
+# Fish (~/.config/fish/config.fish)
+fyzenor --shell-init fish | source
 
-## PAGE 5: TASK CONTROLS & SMART COPY
-
-### 1. Active Task Manager (`w`)
-Pressing `w` displays all background operations. Supported actions:
-- **Copy**: Custom block-level readers/writers.
-- **Deletion**: Standard C++ filesystem remove loops.
-- **Trash**: Partition-local moves.
-- **Zip / Extract**: External tar/zip subprocesses.
-
-#### Process Controls
-- **Pause**: Sends POSIX signal `SIGSTOP` to subprocesses or suspends block iteration loop via conditional variables (consuming 0% CPU).
-- **Resume**: Sends POSIX signal `SIGCONT` or signals block threads to resume.
-- **Cancel**: Kills threads and cleans up partial remnants.
-
----
-
-### 2. Smart Copy Resumption (Delta Overwrites)
-If a copy task is cancelled, incomplete destination files remain. Pasting the items again prompts a smart resolution dialog:
-1. `[r]eplace` : Overwrites destination file entirely.
-2. `[o]verwrite if older` : Compares timestamps and overwrites only if source modification date is newer than destination.
-3. `[s]kip` : Skips copying the file.
-4. `[a]sk` : Prompts resolution on every conflict.
-
----
-
-### 3. Active Task Metrics & History Logs
-- **Throughput Metrics**: Live copy/move transfer speeds are computed dynamically in `MB/s` by tracking elapsed seconds and processed byte counts.
-- **Split-Pane Logging**: The task manager overlay features a bottom logs panel capturing all completed, failed, or cancelled tasks history logs.
-- **Log Clearing**: Clearing completed logs is accessible by pressing `c` in the task overlay.
-
----
-
-## PAGE 6: ARCHITECTURE & THREADS CONCURRENCY
-
-Fyzenor separates rendering loops from heavy file I/O operations through a strict thread boundary.
-
-```mermaid
-graph TD
-    A[NCurses Main UI Thread] -->|Registers task & spawns| B(std::thread AsyncTask Worker)
-    B -->|Performs heavy I/O operations| C[Filesystem / External Disk]
-    B -->|Updates task registry| D(activeTasks Registry)
-    A -->|Periodically polls| D
-    D -->|Updates finished state| A
-    A -->|Triggers reload & redraws TUI| E[Terminal Screen]
+# Nushell (~/.config/nushell/config.nu)
+fyzenor --shell-init nu | save -f ~/.cache/fyzenor-init.nu
+source ~/.cache/fyzenor-init.nu
 ```
 
-### Ncurses Thread boundary Rules
-1. NCurses redraw methods (`wrefresh`, `mvwprintw`, `clear`) must only run on the main UI thread. 
-2. Background worker threads communicate progress exclusively by updating status flags inside the thread-safe `activeTasks` registry.
-3. The main UI loop polls the registry, clears finished tasks, and triggers safe, crash-free interface reloads.
+## Core Keybindings Summary
 
----
+- Navigation: `h`/`j`/`k`/`l` (or Arrows), `g`/`G` (top/bottom), `Ctrl+O`/`Ctrl+P`/`H` (tab history), `Tab` (switch pane)
+- Selection & File Ops: `Space`/`v` (toggle select), `a` (select all), `y`/`x`/`p` (copy/cut/paste), `Y` (paste symlink), `n` (unified create — append `/` for folder), `r` (rename/restore), `d`/`D`/`u` (trash/permanent delete/undo trash), `z`/`e` (zip/extract)
+- Modes & Overlays: `V` / `Shift+V` (2D Grid & Media Inspector, `cardW = 20`), `F2` (Dual-Pane), `U` (Visual Disk Usage), `w` (Task Manager), `T` (Trash Manager), `m` (Mounts/MTP), `I` (Permissions/Ownership editor), `/` (`ripgrep` search), `f` (fuzzy find), `Ctrl+G` (Lazygit), `?` (help)
+- Quit: `q` (exit cleanly & sync shell/Neovim CWD), `Q` (quit without changing shell or Neovim CWD)
 
-## PAGE 7: CONFIGURATION & THEME CONFIGURATOR
+## 2D Grid Media Inspector (`V`) & Terminal Previews
 
-### External Configuration File (config.toml)
-Fyzenor loads settings, layout sizes, pane toggles, icons, and categories from:
-`~/.config/fyzenor/config.toml`
+- Layout: Responsive multi-column card matrix (`cardW = 20`, `cardH = 7`) with adaptive vertical spacing and clickable `[V] Columns Mode` badge.
+- Media & File Details Inspector Footer: Two-row footer showing smart type labels, permissions, sizes, bounded `dirItemCountCache` item counts, live breadcrumb path, and zero-dependency binary image dimensions/aspect ratios (`PNG`, `JPEG`, `GIF`, `BMP`, `WEBP`, falling back to `ffprobe`).
+- Preview Backends: High-res Kitty Graphics thumbnails (Kitty, Ghostty, WezTerm, Konsole) with DEC Mode 2026 atomic updates and 24-bit TrueColor ANSI half-block fallback.
 
-#### 1. General Section (`[general]`)
-- `show_hidden` (bool): Render dotted/hidden files.
-- `sort_mode` (string): Default folder sorting (`"name"`, `"size"`, `"date"`).
+## Neovim Integration (`fyzenor.nvim`)
 
-#### 2. Layout Section (`[layout]`)
-- `parent_width` (double): Proportional width of parent sidebar.
-- `current_width` (double): Proportional width of main list pane.
-- `hide_preview` (bool): Hide preview panel on startup (toggleable via `F3`).
-- `hide_parent` (bool): Hide parent panel on startup (toggleable via `F4`).
+Install directly from `Bimbok/fyzenor` (`main` branch):
 
-#### 3. Icons Section (`[icons]`)
-Customizes glyphs (Nerd Fonts) for: `dir`, `video`, `image`, `core`, `frontend`, `config`, `script`, `docs`, `font`, `file`, `music`, `pin`, `zip`, `link`.
+```lua
+{
+  "Bimbok/fyzenor",
+  event = "VeryLazy",
+  opts = {
+    open_for_directories = true,
+    change_neovim_cwd_on_close = false,
+  },
+  keys = {
+    { "<leader>e", "<cmd>Fyzenor<cr>", desc = "Open Fyzenor (current file)" },
+    { "<leader>E", "<cmd>Fyzenor cwd<cr>", desc = "Open Fyzenor (Neovim CWD)" },
+  },
+}
+```
 
-#### 4. Categories Section (`[categories]`)
-Map arrays of file extensions to core groupings: `video`, `image`, `frontend`, `scripts`, `config`, `documentation`, `core`, `font`, `audio`, `archive`.
+Commands: `:Fyzenor [path]`, `:Fyzenor cwd`, `:FyzenorToggle [path]`, `:FyzenorCwd`. Floating window keys: `<Enter>`, `<C-v>` (vsplit), `<C-x>` (split), `<C-t>` (tab), `<C-q>` (quickfix), `<C-y>` (yank relative paths), `<C-f>` (live grep), `C` (choose cwd), `q` (close), `Q` (close without syncing CWD).
 
----
+## Configuration & Lua Plugin Paths
 
-### Theme Configurator (theme.toml)
-Fyzenor matches custom skins and terminal Matugen templates by parsing colors from:
-`~/.config/fyzenor/theme.toml`
+- `~/.config/fyzenor/config.toml` — UI layout, `view_mode`, `grid_thumbnails`, sorting, hidden files, performance settings
+- `~/.config/fyzenor/theme.toml` — 19 color parameters (Matugen compatible, `hexTo256` 256-color fallback)
+- `~/.config/fyzenor/keys.toml` — Custom key macros (`$f`, `$s` placeholders)
+- `~/.config/fyzenor/plugins/<name>/init.lua` — Embedded Lua 5.4/5.5 plugins (`add_keymap`, `register_previewer`, `prompt`, `change_directory`, `shell_output`, `set_status`, `get_version`)
+- `~/.fm_pins` — Persistent directory bookmarks
 
-### Custom Theme Variables (19 C++ Parameters)
-- `bg` : Terminal background color.
-- `border` : Border lines separating panels.
-- `statusbar` : Background for active status bars.
-- `activeText` : Selected text and highlight details.
-- `normalText` : Standard file and folder listings.
-- `selectedBg` : Highlight background capsule in directories.
-- `selectedFg` : Text color inside selected highlight capsules.
-- `accentGlow` : Primary glowing accents (shadows/highlights).
-- `accentPurple` : Second highlighting color.
-- `accentCyan` : Third highlighting color.
-- `accentOrange` : Warnings and mounts colors.
-- `accentRed` : Critical alerts and error prompts.
-- `fileDir` : Directory folder icons and text.
-- `fileReg` : Regular files.
-- `fileExe` : Executable scripts and binaries.
-- `fileLnk` : Symbolic link files.
-- `fileZip` : Zip, tar, and gz compressed archives.
-- `fileMedia` : Images, audio, and video files.
-- `fileOthers` : Unidentified file categories.
+## Architecture Overview (`fyzenor_core`)
 
----
-
-## PAGE 8: CUSTOM KEYBOARD MACROS & RICH PREVIEWS
-
-### 1. Custom Keyboard Macros (`keys.toml`)
-Map single-key shortcuts to run shell commands on highlighted/selected items.
-- **Config Path**: `~/.config/fyzenor/keys.toml` (auto-generated if missing).
-- **Format**: `key = 'command'` (e.g. `v = 'nvim "$f"'`).
-- **Placeholders**: `$f` (highlighted path), `$s` (space-separated selected paths).
-- **Execution**: Suspends NCurses, changes directory to the browsed folder, runs in foreground interactive terminal, and prompts Enter to return.
-
-### 2. Archive Tree Previewer
-Asynchronously lists files within compressed archives:
-- **Formats**: `.zip`, `.tar.gz`, `.tgz`, `.7z`, `.rar`, `.tar`, `.bz2`, `.xz`.
-- **Backend Commands**: Runs `unzip -l`, `7z l`, `unrar l`, or `tar -tf` via `popen` background loops.
-
-### 3. Media Metadata Inspector
-Asynchronously reads metadata headers of images, audio, and video files:
-- **Backend Probes**: Uses `mediainfo` or `ffprobe` to list tracks info (resolution, bitrate, sample rate, codec name, title, artist).
-
-### 4. PDF Text Layout Previewer
-Asynchronously extracts and formats the text layouts of the first 3 pages of `.pdf` files:
-- **Backend Commands**: Invokes `pdftotext -layout -l 3` from `poppler-utils` via background pipe threads, showing a fallback warning if missing.
-
-### 5. Visual Permissions & Ownership Editor (`I`)
-Inspect and modify file permissions directly in the TUI without calling chmod/chown from the shell:
-- **Checkbox Grid**: Visual 3x3 grid to toggle Read, Write, and Execute bits for Owner, Group, and Others.
-- **Ownership Modifiers**: Highlight the Owner or Group rows and press `Enter` to change names or IDs via `chown`.
-
-### 6. Tab-Scoped Navigation History
-Fyzenor tracks navigation directories independently per tab:
-- **Back & Forward**: Jump back with `Ctrl+O` and forward with `Ctrl+P`.
-- **History Jump Panel**: Press `H` to open a pop-up window listing visited folders for quick selection and jump.
-
----
-
-## PAGE 10: V4.4.0 STABLE FEATURES
-
-### 1. Neovim Native Integration (`fyzenor.nvim`)
-Native Neovim integration inspired by `yazi.nvim`. Operates inside a centered floating terminal window with background dimming, netrw hijacking, multi-file buffer loading, and split/tab opening shortcuts:
-- **Package Manager**: Install `Bimbok/fyzenor` directly via lazy.nvim, packer, or vim-plug (main branch).
-- **In-Terminal Keymaps**: `<Enter>` to open and set `:args`, `<c-v>` vertical split, `<c-x>` horizontal split, `<c-t>` tab, `<c-q>` quickfix list, `<c-y>` yank relative path, `<c-f>` live grep.
-- **Multi-Selection Integration**: Selecting multiple files via `<Tab>` or `<Space>` registers buffers with `buflisted = true` and `bufload`, populating Neovim's argument list (`:args`) or tiling across splits.
-- **Netrw Hijack**: Set `open_for_directories = true` to automatically replace `netrw` when editing directories.
-- **CWD Synchronization**: Set `change_neovim_cwd_on_close = true` to sync Neovim's `:cd` upon closing with `q` (press `Q` to quit without changing Neovim's working directory).
-- **Shell Wrapper (`--shell-init`)**: Native wrappers for `bash`, `zsh`, `fish`, and `nu` enabling auto-cd on `q` exit (and no-op on `Q`).
-- **User Commands**: `:Fyzenor [path]`, `:FyzenorToggle [path]`, `:FyzenorCwd`.
-
-### 2. Embedded Lua Plugin Engine (Lua 5.4 / 5.5)
-Zero-recompile extensibility powered by Lua (inspired by Yazi and Neovim):
-- **Plugin Path**: `~/.config/fyzenor/plugins/<name>/init.lua`.
-- **C++ Lua Bindings**: `fyzenor.add_keymap`, `fyzenor.register_previewer`, `fyzenor.shell_output`, `fyzenor.prompt`, `fyzenor.change_directory`, `fyzenor.get_version`, `fyzenor.get_selected_path`, `fyzenor.get_current_directory`.
-- **Official Plugins**: `github.com/Bimbok/fyzenor-plugins` (Zoxide fast jump, git staging, json previewer).
-
-### 3. Visual Disk Usage & Bar Graph Mode (`U`)
-Single-key `U` toggle turns any directory into an interactive visual storage analyzer (like `ncdu`):
-- **Proportional Bar Graphs**: Unicode proportional visual bars (`██████░░░░ 60%`) rendered alongside directory sizes.
-- **Background Scanner**: Calculates directory sizes recursively on background worker threads without freezing the UI; handles 12GB+ massive directories.
-- **Circular Symlink Protection**: Inode-based tracking skips cyclic symlinks to prevent infinite loops.
-- **Interactive Drill-Down**: Step into bloated folders, press `U` to scan subdirectories, and clean up with `d`.
-
-### 4. Unified Creation & Dynamic Modals (`n` / `r`)
-Modernized modal dialog system with dynamic extension detection:
-- **Unified `n`**: Press `n` to create a file; typing a trailing slash (`/`) dynamically converts the modal to folder mode.
-- **Real-Time Icon Morphing**: As extensions are typed, Nerd Font glyphs adapt dynamically (`` -> `` `.c` -> `` `.cpp` -> `` `.py` -> `` `.rs` -> `` `.ts` -> `` `.json` -> `` folder).
-- **Centered Modals**: 3-line input dialogs centered on screen with theme accent borders, auto-recentering on `KEY_RESIZE`.
-- **UTF-8 Codepoint Navigation**: Full codepoint-aware Backspace, Delete, and arrow keys for international characters and emojis.
-- **Clipboard Pasting**: `Ctrl+V`, `Ctrl+Shift+V`, and terminal bracketed paste in all prompts.
-- **Smart Nested Creation**: `path/to/nested/file.py` creates parent directories (`mkdir -p`) and auto-focuses the new item.
-
-### 5. Terminal Compatibility & Truecolor Engine
-Pixel-perfect consistency across Kitty, Ghostty, WezTerm, Alacritty, Foot, Tmux, and Neovim terminal:
-- **Universal 256-Color Engine (`hexTo256`)**: Weighted Euclidean RGB matching algorithm ensures themes look accurate on 256-color palettes.
-- **Native Truecolor (24-bit RGB)**: Automatic detection of `$COLORTERM=truecolor` / `24bit`.
-- **DEC 2026 Synchronized Updates**: Atomic frame rendering (`\033[?2026h` / `\033[?2026l`) eliminates preview tearing and flicker.
-- **Pristine State Restoration**: Restores cursor, mouse reporting, alternate screen, and bracketed paste on exit.
-
-### 6. Mouse Controls & Pane-Aware Scrolling
-Fluid mouse workflow for modern terminals:
-- **Pane-Aware Hover Scrolling**: Scrolling over parent, active browser, pinned, or preview pane scrolls that pane directly without changing focus.
-- **Preview Scrolling**: Scroll long text, code, or directory previews with mouse wheel or `Ctrl+E` / `Ctrl+Y`.
-- **Drag-and-Drop**: Drag out files via Dragon (`Ctrl+D`) to browsers, Discord, or desktop apps.
-
-### 7. Yazi-like Cursor Tracking & Directory Navigation Memory
-- **Cursor Tracking Across Sorts**: Pressing `s` to change sorting retains the cursor on the currently selected item instead of jumping to index 0.
-- **Per-Directory Memory**: Remembers exact cursor position and scroll offset across visited directories.
-- **Safe Directory Recovery**: Automatically catches deleted or moved directories outside Fyzenor and safely recovers to the nearest ancestor without crashing.
-
----
-
-### 8. 2D Grid View & Media Inspector (`V`) (v4.4.0)
-- **Layout Geometry**: Responsive 2D card grid with `cardW = 20`, adaptive vertical spacing, clickable `[V]` mode header pill, and directory overview watermarks.
-- **Media & File Details Inspector Footer**: Live two-row footer showing smart file type labels, zero-dependency binary image header dimensions & aspect ratios (`PNG`, `JPEG`, `GIF`, `BMP`, `WEBP`), bounded `dirItemCountCache` counts, permissions, and breadcrumb path.
-
-### 9. Modular C++17 Architecture & Verification
-- **Split Architecture**: Core logic refactored into focused modules compiled into `fyzenor_core` static library alongside `tests/unit_tests.cpp` (`ctest`) and process-group ripgrep search cancellation.
-- **Installer & Purge**: `install.sh` verifies Lua 5.4/5.5 and runs `ctest`; `uninstall.sh --purge` removes `~/.config/fyzenor` and `~/.cache/fyzenor`.
-
----
-
-## PAGE 11: COMMUNITY & LICENSE
-
-- **License**: Fyzenor is open-source software distributed under the terms of the **MIT License**.
-- **Github**: Explore codebase, file issues, submit forks, and contribute pull requests:
-  `git@github.com:Bimbok/fyzenor.git`
-
+Modular C++17 static library (`fyzenor_core`) separating `main.cpp`, `file_manager.*`, `fm_render.cpp`, `fm_input.cpp`, `fm_ops.cpp`, `fm_overlays.cpp`, `fm_workers.cpp`, `plugin_manager.*`, `file_entry.*`, `utils.*`, and `tests/unit_tests.cpp` (`ctest`). Search subprocesses use POSIX process-group cancellation and atomic `searchRequestID` guards.

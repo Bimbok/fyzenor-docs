@@ -7,14 +7,24 @@
     <changefreq>weekly</changefreq>
     <priority>1.0</priority>
     <image:image>
+      <image:loc>https://fyzenor.vercel.app/og-banner.jpg</image:loc>
+      <image:title>Fyzenor Social Banner</image:title>
+      <image:caption>Fyzenor — Fast, Asynchronous C++17 TUI File Manager overview banner.</image:caption>
+    </image:image>
+    <image:image>
+      <image:loc>https://fyzenor.vercel.app/banner.png</image:loc>
+      <image:title>Fyzenor Rounded Banner</image:title>
+      <image:caption>Fyzenor rounded hero showcase banner.</image:caption>
+    </image:image>
+    <image:image>
       <image:loc>https://fyzenor.vercel.app/fyzenor.png</image:loc>
       <image:title>Fyzenor File Manager Logo</image:title>
-      <image:caption>The logo of Fyzenor - The modern C++ terminal file manager.</image:caption>
+      <image:caption>The logo of Fyzenor — The modern C++17 terminal file manager.</image:caption>
     </image:image>
     <image:image>
       <image:loc>https://fyzenor.vercel.app/Sample/1.png</image:loc>
       <image:title>Fyzenor Main 3-Pane Interface</image:title>
-      <image:caption>Main three-pane browser layout of Fyzenor displaying pinned folders, listing metadata, and directory previews.</image:caption>
+      <image:caption>Main three-pane browser layout displaying pinned folders, listing metadata, and directory previews.</image:caption>
     </image:image>
     <image:image>
       <image:loc>https://fyzenor.vercel.app/Sample/2.png</image:loc>
@@ -26,5 +36,17 @@
       <image:title>Fyzenor Visual Disk Usage Analyzer</image:title>
       <image:caption>Single-key ncdu-style visual disk usage explorer with proportional bars.</image:caption>
     </image:image>
+  </url>
+  <url>
+    <loc>https://fyzenor.vercel.app/llms.txt</loc>
+    <lastmod>2026-12-06</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://fyzenor.vercel.app/llms-full.txt</loc>
+    <lastmod>2026-12-06</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.8</priority>
   </url>
 </urlset>

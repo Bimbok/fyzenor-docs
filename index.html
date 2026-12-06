@@ -2,38 +2,207 @@
 <html lang="en">
   <head>
     <meta charset="UTF-8" />
-    <link rel="icon" type="image/png" href="/fyzenor.png" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <meta name="description" content="Fyzenor - The modern, blazing-fast terminal file manager built in C++ with live previews, async task controls, and multi-partition trash systems." />
-    <meta name="google-site-verification" content="gFurputTJW0d-GTnJHv-VcLR0X_g7NSB-N2VV71rMno" />
-    <title>Fyzenor Documentation — Modern C++ TUI File Manager</title>
 
-    <!-- Google Fonts: Instrument Serif & Newsreader for editorial aesthetic, Plus Jakarta Sans & JetBrains Mono -->
+    <!-- Primary Title & Canonical -->
+    <title>Fyzenor Documentation — Modern C++17 TUI File Manager (v4.4.0)</title>
+    <meta
+      name="description"
+      content="Official Fyzenor v4.4.0 documentation: fast, modular C++17 terminal file manager with 2D Grid Media Inspector, Kitty Graphics previews, embedded Lua 5.4/5.5 plugins, native Neovim integration (fyzenor.nvim), shell auto-cd (--shell-init), and Freedesktop trash."
+    />
+    <meta
+      name="keywords"
+      content="fyzenor, terminal file manager, tui file manager, c++17, ncursesw, fyzenor.nvim, neovim file manager, kitty graphics protocol, lua plugin engine, shell auto-cd, 2d grid view, ncdu disk usage, freedesktop trash, ripgrep, arch linux, termux"
+    />
+    <meta name="author" content="Bimbok" />
+    <meta
+      name="robots"
+      content="index, follow, max-snippet:-1, max-image-preview:large, max-video-preview:-1"
+    />
+    <meta name="theme-color" content="#0b0c10" />
+    <meta name="google-site-verification" content="gFurputTJW0d-GTnJHv-VcLR0X_g7NSB-N2VV71rMno" />
+    <link rel="canonical" href="https://fyzenor.vercel.app/" />
+    <link rel="icon" type="image/png" href="/fyzenor.png" />
+    <link rel="apple-touch-icon" href="/fyzenor.png" />
+
+    <!-- AI / LLM Machine-Readable Documentation Discovery (llmstxt.org) -->
+    <link
+      rel="alternate"
+      type="text/markdown"
+      title="Fyzenor LLM Quick Reference (llms.txt)"
+      href="https://fyzenor.vercel.app/llms.txt"
+    />
+    <link
+      rel="alternate"
+      type="text/markdown"
+      title="Fyzenor Complete Technical Documentation (llms-full.txt)"
+      href="https://fyzenor.vercel.app/llms-full.txt"
+    />
+
+    <!-- Google Fonts -->
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Newsreader:ital,opsz,wght@0,6..72,300..700;1,6..72,300..700&family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Newsreader:ital,opsz,wght@0,6..72,300..700;1,6..72,300..700&family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap"
+      rel="stylesheet"
+    />
 
-    <!-- Open Graph / Facebook / LinkedIn / Discord -->
+    <!-- Open Graph / Social Sharing -->
     <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="Fyzenor Documentation" />
+    <meta property="og:locale" content="en_US" />
     <meta property="og:url" content="https://fyzenor.vercel.app/" />
-    <meta property="og:title" content="Fyzenor — The Blazing Fast Modern C++ TUI File Manager" />
-    <meta property="og:description" content="Manage files at terminal speeds. Features asynchronous background queues, delta copy resumes, compliance-tested trash, and Kitty/ffmpeg previews." />
-    <meta property="og:image" content="https://fyzenor.vercel.app/fyzenor.png" />
+    <meta property="og:title" content="Fyzenor v4.4.0 — Fast, Asynchronous C++17 TUI File Manager" />
+    <meta
+      property="og:description"
+      content="Modern terminal file manager featuring 2D Grid Media Inspector, Kitty Graphics previews, embedded Lua 5.4/5.5 plugins, native fyzenor.nvim integration, and shell auto-cd wrappers."
+    />
+    <meta property="og:image" content="https://fyzenor.vercel.app/og-banner.jpg" />
+    <meta property="og:image:secure_url" content="https://fyzenor.vercel.app/og-banner.jpg" />
+    <meta property="og:image:type" content="image/jpeg" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta
+      property="og:image:alt"
+      content="Fyzenor — Fast, Asynchronous C++17 TUI File Manager showing three-pane interface, disk usage bars, and Kitty media preview"
+    />
 
-    <!-- Twitter / X -->
-    <meta property="twitter:card" content="summary_large_image" />
-    <meta property="twitter:url" content="https://fyzenor.vercel.app/" />
-    <meta property="twitter:title" content="Fyzenor — The Blazing Fast Modern C++ TUI File Manager" />
-    <meta property="twitter:description" content="Manage files at terminal speeds. Features asynchronous background queues, delta copy resumes, compliance-tested trash, and Kitty/ffmpeg previews." />
-    <meta property="twitter:image" content="https://fyzenor.vercel.app/fyzenor.png" />
+    <!-- Twitter / X Cards -->
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:url" content="https://fyzenor.vercel.app/" />
+    <meta name="twitter:title" content="Fyzenor v4.4.0 — Fast, Asynchronous C++17 TUI File Manager" />
+    <meta
+      name="twitter:description"
+      content="Modern terminal file manager featuring 2D Grid Media Inspector, Kitty Graphics previews, embedded Lua plugins, fyzenor.nvim, and shell auto-cd wrappers."
+    />
+    <meta name="twitter:image" content="https://fyzenor.vercel.app/og-banner.jpg" />
+    <meta
+      name="twitter:image:alt"
+      content="Fyzenor — Fast, Asynchronous C++17 TUI File Manager banner"
+    />
 
-    <!-- Additional Rich SEO Meta -->
-    <meta name="keywords" content="file manager, terminal, tui, c++, cli, ncurses, inotify, matugen, multi-partition, linux, termux, arch linux, git" />
-    <meta name="author" content="Bimbok" />
-    <meta name="theme-color" content="#0b0c10" />
+    <!-- Structured Data (JSON-LD for Search Engines & AI Knowledge Graphs) -->
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@graph": [
+          {
+            "@type": "WebSite",
+            "@id": "https://fyzenor.vercel.app/#website",
+            "name": "Fyzenor Documentation",
+            "url": "https://fyzenor.vercel.app/",
+            "description": "Official documentation handbook for Fyzenor, a fast modular C++17 terminal file manager.",
+            "inLanguage": "en-US"
+          },
+          {
+            "@type": "SoftwareApplication",
+            "@id": "https://fyzenor.vercel.app/#software",
+            "name": "Fyzenor",
+            "softwareVersion": "4.4.0",
+            "applicationCategory": "UtilitiesApplication",
+            "operatingSystem": "Linux, macOS, Android (Termux)",
+            "programmingLanguage": "C++17, Lua",
+            "license": "https://opensource.org/licenses/MIT",
+            "url": "https://fyzenor.vercel.app/",
+            "codeRepository": "https://github.com/Bimbok/fyzenor",
+            "downloadUrl": "https://github.com/Bimbok/fyzenor/releases",
+            "image": "https://fyzenor.vercel.app/og-banner.jpg",
+            "screenshot": [
+              "https://fyzenor.vercel.app/Sample/1.png",
+              "https://fyzenor.vercel.app/Sample/2.png",
+              "https://fyzenor.vercel.app/Sample/3.png"
+            ],
+            "author": {
+              "@type": "Person",
+              "name": "Bimbok",
+              "url": "https://github.com/Bimbok"
+            },
+            "featureList": [
+              "2D Grid View with Media & File Details Inspector and zero-dependency PNG/JPEG/GIF/BMP/WEBP header dimension parsing",
+              "Synchronized Kitty Graphics Protocol media previews with DEC Mode 2026 frame updates",
+              "Native Neovim plugin (fyzenor.nvim) with floating modal, netrw hijacking, split/tab/quickfix actions",
+              "Shell auto-cd wrapper generator (--shell-init bash|zsh|fish|nu) and Q quit-without-cd",
+              "Embedded Lua 5.4 and Lua 5.5 plugin runtime",
+              "Visual ncdu-style disk usage analyzer (U)",
+              "Freedesktop.org multi-partition trash manager and smart delta copy resumption",
+              "Modular fyzenor_core C++17 architecture with CTest unit tests"
+            ]
+          },
+          {
+            "@type": "FAQPage",
+            "@id": "https://fyzenor.vercel.app/#faq",
+            "mainEntity": [
+              {
+                "@type": "Question",
+                "name": "How do I install Fyzenor v4.4.0?",
+                "acceptedAnswer": {
+                  "@type": "Answer",
+                  "text": "Run: curl -fsSL https://raw.githubusercontent.com/Bimbok/fyzenor/main/install.sh | bash. Or build manually with CMake: cmake -S . -B build -DCMAKE_BUILD_TYPE=Release && cmake --build build -j$(nproc) && ctest --test-dir build --output-on-failure."
+                }
+              },
+              {
+                "@type": "Question",
+                "name": "How do I enable shell auto-cd when exiting Fyzenor?",
+                "acceptedAnswer": {
+                  "@type": "Answer",
+                  "text": "Add the --shell-init snippet for your shell (eval \"$(fyzenor --shell-init bash)\" or zsh, fyzenor --shell-init fish | source, or fyzenor --shell-init nu). Quit with q to change directory, or Q to quit without changing directory."
+                }
+              },
+              {
+                "@type": "Question",
+                "name": "How do I use Fyzenor inside Neovim?",
+                "acceptedAnswer": {
+                  "@type": "Answer",
+                  "text": "Install Bimbok/fyzenor on the main branch with lazy.nvim or another plugin manager. It provides :Fyzenor, :FyzenorToggle, :FyzenorCwd, optional netrw hijacking (open_for_directories = true), split/tab/quickfix loading, and CWD sync."
+                }
+              },
+              {
+                "@type": "Question",
+                "name": "What does the uninstall script remove with --purge?",
+                "acceptedAnswer": {
+                  "@type": "Answer",
+                  "text": "Running ./uninstall.sh removes binaries, symlinks, man page, and desktop entries. Adding --purge also removes ~/.config/fyzenor, ~/.cache/fyzenor, and ~/.fm_pins."
+                }
+              }
+            ]
+          }
+        ]
+      }
+    </script>
   </head>
   <body>
     <div id="root"></div>
+    <noscript>
+      <main style="max-width:860px;margin:2rem auto;padding:1.5rem;font-family:system-ui,sans-serif;line-height:1.6;">
+        <h1>Fyzenor v4.4.0 — Modern C++17 Terminal File Manager</h1>
+        <p>
+          Fyzenor is a fast, modular C++17 TUI file manager featuring 2D Grid Media Inspector (<code>V</code>),
+          Kitty Graphics previews with DEC Mode 2026 sync, embedded Lua 5.4/5.5 plugins, native Neovim integration
+          (<code>fyzenor.nvim</code>), interactive shell auto-cd wrappers (<code>--shell-init</code>), visual
+          disk usage analysis (<code>U</code>), and Freedesktop multi-partition trash.
+        </p>
+        <h2>Machine-Readable AI Documentation</h2>
+        <ul>
+          <li><a href="/llms.txt">llms.txt — Concise LLM Quick Reference</a></li>
+          <li><a href="/llms-full.txt">llms-full.txt — Complete Technical Documentation</a></li>
+          <li><a href="https://github.com/Bimbok/fyzenor">GitHub Repository (Bimbok/fyzenor)</a></li>
+        </ul>
+        <h2>Quick Install</h2>
+        <pre><code>curl -fsSL https://raw.githubusercontent.com/Bimbok/fyzenor/main/install.sh | bash</code></pre>
+        <h2>Shell Auto-CD (--shell-init)</h2>
+        <pre><code>eval "$(fyzenor --shell-init bash)" # or zsh
+fyzenor --shell-init fish | source
+fyzenor --shell-init nu | save -f ~/.cache/fyzenor-init.nu</code></pre>
+        <h2>Essential Keys</h2>
+        <ul>
+          <li><code>h/j/k/l</code>, <code>Enter</code> — Navigate directories &amp; open files</li>
+          <li><code>V</code> — Toggle 2D Grid View &amp; Media Inspector (<code>cardW = 20</code>)</li>
+          <li><code>F2</code> / <code>Tab</code> — Dual-Pane mode / Switch focus</li>
+          <li><code>U</code> / <code>w</code> / <code>T</code> — Disk Usage / Task Queue / Trash Manager</li>
+          <li><code>q</code> / <code>Q</code> — Quit (sync CWD if wrapped / quit without changing CWD)</li>
+        </ul>
+      </main>
+    </noscript>
     <script type="module" src="/src/main.tsx"></script>
   </body>
 </html>

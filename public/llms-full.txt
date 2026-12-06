@@ -1,0 +1,283 @@
+# Fyzenor v4.4.0 — Complete Technical Reference (llms-full.txt)
+
+> Exhaustive documentation reference for Fyzenor v4.4.0, a fast, modular C++17 terminal file manager (`ncursesw`) with synchronized Kitty Graphics previews, 2D Grid Media & File Details Inspector, embedded Lua 5.4/5.5 scripting, native Neovim integration (`fyzenor.nvim`), shell auto-cd wrappers (`--shell-init`), visual disk usage analysis (`U`), non-blocking task queues (`w`), and Freedesktop.org multi-partition trash.
+
+- Documentation Website: https://fyzenor.vercel.app/
+- Concise LLM Index: https://fyzenor.vercel.app/llms.txt
+- Source Repository: https://github.com/Bimbok/fyzenor
+- Official Plugins Repository: https://github.com/Bimbok/fyzenor-plugins
+- License: MIT
+
+---
+
+## 1. Overview & Design Philosophy
+
+Fyzenor bridges raw CLI efficiency and modern desktop visual feedback while keeping NCurses rendering non-blocking:
+1. Three-Column Miller Layout (`F3` toggles preview, `F4` toggles parent, `F6` toggles pinned bookmarks):
+   - Left Column: Persistent Pinned Bookmarks (`~/.fm_pins`) and Parent Directory list.
+   - Middle Column: Active directory listing with sizes, dates, sorting indicator, and live `inotify` reload.
+   - Right Column: Asynchronous preview for text/code (`bat`/`batcat`), images/videos (Kitty Graphics / TrueColor ANSI / metadata), archives (`.zip`, `.tar.*`, `.7z`, `.rar`), PDFs (`pdftotext`), and subdirectories.
+2. Responsive 2D Grid Mode (`V` / `Shift+V`): Card matrix (`cardW = 20`, `cardH = 7`) with a two-row Media & File Details Inspector footer, zero-dependency binary image dimension parsing, breadcrumb path, and directory overview watermark.
+3. Strict Worker Isolation: Background I/O, recursive directory sizing, ripgrep searches, and preview generation run on `std::thread` workers, while all `ncursesw` calls execute strictly on the main UI thread.
+
+---
+
+## 2. Installation, Dependencies & Uninstallation
+
+### System Prerequisites
+- Core Build: C++17 compiler (`g++` 8+ or `clang++` 7+), `cmake`, `libncursesw5-dev` (or `ncurses` / `ncurses-utils`), Lua development headers (`lua5.4` or `lua5.5`).
+- Optional Runtime Tools: `ffmpeg` / `ffprobe` (video/image thumbnails & media info), `bat` / `batcat` (syntax highlighting), `ripgrep` (`rg` content search), `zip` / `unzip` / `7z` / `unrar`, `poppler-utils` (`pdftotext`), `mediainfo`, `lazygit`, `ripdrag` / `dragon`, `xclip` / `wl-copy` / `pbcopy`.
+
+### Distribution Packages
+- Debian / Ubuntu / Mint:
+  `sudo apt update && sudo apt install build-essential cmake libncursesw5-dev liblua5.4-dev ffmpeg zip bat xclip wl-copy ripgrep`
+- Fedora / RHEL:
+  `sudo dnf install gcc gcc-c++ cmake ncurses-devel lua-devel ffmpeg zip bat xclip wl-clipboard ripgrep`
+- Arch Linux / Manjaro:
+  `sudo pacman -S base-devel cmake ncurses lua ffmpeg zip bat xclip wl-clipboard ripgrep`
+- Android (Termux):
+  `pkg install clang cmake ndk-sysroot ncurses-utils lua54 ffmpeg zip bat ripgrep`
+
+### Automated Installer (`install.sh`)
+```bash
+curl -fsSL https://raw.githubusercontent.com/Bimbok/fyzenor/main/install.sh | bash
+```
+- Flags: `--stable` (default `main`, v4.4.0), `--beta`, `--uninstall`
+- Detects Lua 5.4 / 5.5, compiles via CMake, runs `ctest` unit tests, installs `fyzenor` + `fm` symlink, registers desktop entry & `fyzenor.png` icon, and generates starter configs under `~/.config/fyzenor/`.
+
+### Manual CMake Build & Test
+```bash
+git clone https://github.com/Bimbok/fyzenor.git
+cd fyzenor
+cmake -S . -B build -DCMAKE_BUILD_TYPE=Release
+cmake --build build -j$(nproc)
+ctest --test-dir build --output-on-failure
+./build/fyzenor
+```
+
+### Uninstall (`uninstall.sh`)
+```bash
+./uninstall.sh          # Removes fyzenor binary, fm symlink, man page, and desktop entry
+./uninstall.sh --purge  # Also removes ~/.config/fyzenor, ~/.cache/fyzenor, and ~/.fm_pins
+```
+
+---
+
+## 3. CLI Options & Shell Auto-CD Wrappers (`--shell-init`)
+
+```bash
+fyzenor [directory]
+fyzenor --version
+fyzenor --help
+fyzenor --shell-init <bash|zsh|fish|nu>
+```
+
+Adding `--shell-init` defines an `fy` (or `fyzenor`) shell wrapper using a temporary cwd exit file:
+- Quitting normally with `q`: writes final path so the calling shell runs `cd` into that directory.
+- Quitting with `Q` (`Shift+Q`): skips writing the exit path file, leaving both interactive shells and Neovim CWD untouched.
+
+Shell init lines:
+- Bash (`~/.bashrc`): `eval "$(fyzenor --shell-init bash)"`
+- Zsh (`~/.zshrc`): `eval "$(fyzenor --shell-init zsh)"`
+- Fish (`~/.config/fish/config.fish`): `fyzenor --shell-init fish | source`
+- Nushell (`~/.config/nushell/config.nu`):
+  `fyzenor --shell-init nu | save -f ~/.cache/fyzenor-init.nu`
+  `source ~/.cache/fyzenor-init.nu`
+
+---
+
+## 4. Complete Keyboard & Mouse Reference
+
+### Navigation & History
+- `j` / `Down`, `k` / `Up`: Move cursor down/up (wraps across grid rows in 2D Grid View)
+- `h` / `Left` / `Backspace`: Parent directory (or clear search view)
+- `l` / `Right` / `Enter`: Enter directory or open highlighted file(s)
+- `g` / `Home`, `G` / `End`: Jump to top or bottom
+- `PgUp` / `PgDn`: Scroll viewport by page
+- `Ctrl+O` / `Ctrl+P`: Tab-scoped Back / Forward directory history
+- `H`: Directory navigation history jump overlay
+- `Ctrl+E` / `Ctrl+Y`: Scroll right preview pane down/up without moving cursor
+- Mouse Wheel: Pane-aware scrolling (hovers over parent, file list, pinned sidebar, or preview without stealing focus)
+- Mouse Left Click / Double Click: Select card/entry, click `[V]` header pill, or double-click to open/enter
+
+### Tabs, Panes & View Modes
+- `t`: Create new tab
+- `W` / `Ctrl+W`: Close current tab
+- `[` / `]`: Previous / Next tab (tab switching skips redundant reload/redraw when selecting the active tab)
+- `Tab`: Switch focus between File List and Pinned Bookmarks (or between panes in Dual-Pane)
+- `V` / `Shift+V`: Toggle 2D Grid View & Media Inspector (`cardW = 20`)
+- `F2`: Toggle Dual-Pane side-by-side browsing (`Ctrl+G` grow, `Ctrl+B`/`Ctrl+H` shrink pane width)
+- `F3` / `F4` / `F6`: Toggle Preview / Parent / Bookmarks panes
+- `F5` / `Ctrl+R`: Force reload directory, clear size/item caches, reload `theme.toml`
+- `s`: Cycle sort order (`Name` -> `Size Desc` -> `Date Modified Desc`) while keeping cursor locked to selected entry
+- `.`: Toggle hidden dotfiles
+- `P`: Toggle directory pin in `~/.fm_pins`
+
+### Selection & File Operations
+- `Space` / `v`: Toggle selection on current item
+- `a`: Select all visible entries
+- `Esc`: Clear selection / close modal or search
+- `y` / `x` / `p`: Copy / Cut / Paste (with background task + delta copy resumption on conflict: `[r]eplace`, `[o]verwrite if older`, `[s]kip`, `[a]sk`)
+- `Y`: Paste clipboard entries as absolute symlinks
+- `n`: Unified item creation modal with dynamic Nerd Font icon detection (append `/` for directory, nested `a/b/c.ext` auto-creates parents; `Ctrl+V` / bracketed paste; UTF-8 safe editing; `Ctrl+U`/`Ctrl+W` Readline controls)
+- `r`: Rename highlighted item / bulk-rename / restore inside Trash Manager
+- `d` / `D` / `u`: Move to Freedesktop Trash / Permanent delete / Undo last trash action
+- `z` / `e`: Zip selected items / Extract archive (or empty trash bins inside Trash Manager)
+- `c`: Copy highlighted absolute path to clipboard
+- `I`: Interactive visual 3x3 Permissions (`chmod`) & Ownership (`chown`) editor
+- `i`: File metadata details overlay
+- `Ctrl+D`: Drag-and-drop selected files out via `ripdrag` / `dragon`
+
+### Overlays, Search & Quit
+- `/`: Content search via `ripgrep` (`rg`) with cancellable subprocess group
+- `f`: Fuzzy find files/directories in current directory
+- `w`: Background Task Manager (`Space`/`p` pause/resume via condition var or `SIGSTOP`/`SIGCONT`, `x`/`d` cancel, `c` clear logs, live `MB/s` speed & elapsed time)
+- `T`: Multi-partition Trash Manager (`r` restore, `d` delete, `e` empty)
+- `U` (`Space+u`): Interactive `ncdu`-style Visual Disk Usage analyzer with proportional bar graphs and cyclic symlink protection
+- `m`: Block devices & Android MTP mount manager
+- `Ctrl+G`: Launch `lazygit` (floats in `tmux display-popup` when inside tmux)
+- `:`: Shell command prompt (`$f` active file, `$s` selected items, trailing `&` background execution)
+- `?`: Two-column interactive keybindings overlay
+- `q`: Quit cleanly (triggers shell/Neovim CWD sync if enabled)
+- `Q`: Quit cleanly without changing shell or Neovim working directory
+
+---
+
+## 5. 2D Grid View & Media Inspector (`v4.4.0`)
+
+- Card Layout: `cardW = 20`, `cardH = 7`, dynamic column packing, adaptive vertical row spacing eliminating dead bottom gaps, and centered margin alignment.
+- Thumbnails & Graphics:
+  - Kitty Graphics Protocol (`a=T,i=1` atomic placement swaps, `d=A` texture pruning, 280x160 letterboxed RGBA cache across Kitty, Ghostty, WezTerm, Konsole).
+  - Universal 24-bit TrueColor ANSI half-block fallback (`▀`) for non-Kitty terminals.
+  - Safe In-Memory Previews: Browsing `~/.cache/fyzenor/previews` or Trash folders avoids recursive cache writes and `inotify` loops.
+- Two-Row Media & File Details Inspector Footer Bar:
+  - Row 1: Highlighted filename, smart type label (`PNG Image`, `C++ Source`, `TypeScript Module`, `Shell Script`, `Directory`, etc.), pixel resolution & aspect ratio (`16:9`, `4:3`, `1:1`) or bounded `dirItemCountCache` item count, human-readable size, POSIX permissions, and `[V] Columns Mode` clickable pill (`[index/total]`).
+  - Row 2: Live breadcrumb path and rendering status.
+- Zero-Dependency Binary Image Header Parser (`src/fm_workers.cpp`): Parses headers directly in C++ for `PNG`, `JPEG`, `GIF`, `BMP`, and `WEBP` without spawning `ffprobe`, falling back cleanly to `ffprobe` for audio/video codecs and streams.
+
+---
+
+## 6. Neovim Plugin (`fyzenor.nvim`)
+
+Ships directly in the `main` branch (`plugin/`, `lua/`). Modeled after `yazi.nvim`.
+
+### Setup (`lazy.nvim`)
+```lua
+{
+  "Bimbok/fyzenor",
+  event = "VeryLazy",
+  opts = {
+    fyzenor_path = "fyzenor",
+    open_for_directories = true,
+    change_neovim_cwd_on_close = false,
+    floating_window_scaling_factor = 0.9,
+    border = "rounded",
+  },
+  keys = {
+    { "<leader>e", "<cmd>Fyzenor<cr>", desc = "Open Fyzenor (current file)" },
+    { "<leader>E", "<cmd>Fyzenor cwd<cr>", desc = "Open Fyzenor (project root)" },
+    { "<leader>fe", "<cmd>FyzenorToggle<cr>", desc = "Toggle Fyzenor" },
+  },
+}
+```
+
+### Commands, Lua API & Terminal Keymaps
+- Commands: `:Fyzenor [path]`, `:Fyzenor cwd`, `:FyzenorToggle [path]`, `:FyzenorCwd`
+- Lua API: `require("fyzenor").open()`, `require("fyzenor").toggle()`
+- Inside Floating Window:
+  - `<Enter>`: Open highlighted / multi-selected files (`buflisted = true`, populates `:args`)
+  - `<C-v>`: Vertical splits (`:vsplit`)
+  - `<C-x>`: Horizontal splits (`:split`)
+  - `<C-t>`: New tabs (`:tabedit`)
+  - `<C-q>`: Send to Quickfix list (`:copen`)
+  - `<C-y>`: Yank relative paths to clipboard (`+` and `"`)
+  - `<C-f>`: Live grep in browsed folder (Telescope / fzf-lua / vimgrep fallback)
+  - `<Tab>` / `<Space>` / `<Shift-Tab>`: Toggle multi-selection & move
+  - `C`: Choose current directory as selection
+  - `q`: Close floating modal (syncs Neovim CWD if `change_neovim_cwd_on_close = true`)
+  - `Q`: Close without modifying Neovim's working directory
+  - `<F1>`: Show floating help modal
+
+---
+
+## 7. Embedded Lua Plugin Engine (Lua 5.4 / 5.5)
+
+Drop scripts into `~/.config/fyzenor/plugins/<name>/init.lua`. Official plugins live at `https://github.com/Bimbok/fyzenor-plugins` (`zoxide`, `git`, `json_previewer`).
+
+### Exposed C++ Bindings
+- `fyzenor.add_keymap(key, callback)`: Bind custom hotkey (e.g. `"z"`, `"Ctrl+S"`, `"Alt+Z"`)
+- `fyzenor.register_previewer(ext, callback)`: Custom formatted preview output for extension `ext`
+- `fyzenor.prompt(title, default_value)`: Centered modal text prompt returning user input
+- `fyzenor.change_directory(path)`: Navigate active tab to `path`
+- `fyzenor.shell_output(command)`: Execute shell command and return stdout string
+- `fyzenor.set_status(msg, color)`: Update bottom status bar message
+- `fyzenor.get_current_directory()`: Return active tab directory path
+- `fyzenor.get_selected_path()`: Return highlighted item path
+- `fyzenor.get_version()`: Return `"4.4.0"`
+
+---
+
+## 8. Configuration Files (`~/.config/fyzenor/`)
+
+### `config.toml`
+- `[general]`:
+  - `view_mode = "columns"` (`"columns"` or `"grid"`)
+  - `grid_thumbnails = true`
+  - `show_hidden = false`
+  - `sort_mode = "name"` (`"name"`, `"size"`, `"date"`)
+  - `mouse_support = true`
+  - `auto_cd = true`
+- `[layout]`: `parent_width`, `current_width`, `hide_preview`, `hide_parent`
+- `[icons]`: Nerd Font icon overrides (`dir`, `video`, `image`, `core`, `frontend`, `config`, `script`, `docs`, `font`, `file`, `music`, `pin`, `zip`, `link`)
+- `[categories]`: File extension arrays grouped by category (`video`, `image`, `frontend`, `scripts`, `config`, `documentation`, `core`, `font`, `audio`, `archive`)
+
+### `theme.toml`
+19 Matugen-compatible color variables rendered via native 24-bit TrueColor (`$COLORTERM`) with perceptual Euclidean RGB fallback (`hexTo256`) for 256-color terminals:
+`bg`, `border`, `statusbar`, `activeText`, `normalText`, `selectedBg`, `selectedFg`, `accentGlow`, `accentPurple`, `accentCyan`, `accentOrange`, `accentRed`, `fileDir`, `fileReg`, `fileExe`, `fileLnk`, `fileZip`, `fileMedia`, `fileOthers`.
+
+### `keys.toml`
+Single-key shell macros supporting `$f` (current item) and `$s` (space-joined selection):
+```toml
+v = 'nvim "$f"'
+o = 'xdg-open "$f" &'
+```
+
+---
+
+## 9. Freedesktop Trash & Delta Copy Architecture
+
+- Home partition trash uses `~/.local/share/Trash/{files,info}` with standard `.trashinfo` metadata (`Path`, `DeletionDate`).
+- External partitions / mounts use `<mount_root>/.Trash-<uid>/{files,info}` via constant-time `std::filesystem::rename` without cross-drive copying, prompting cleanly on unsupported filesystems (FAT, NTFS, read-only).
+- Smart Copy Resumption detects partial destination files matching interrupted copies, seeks to existing byte offsets, and streams only remaining blocks.
+
+---
+
+## 10. Modular C++17 Source Layout (`fyzenor_core`)
+
+```text
+fyzenor/
+├── CMakeLists.txt           # Builds fyzenor_core, fyzenor, and fyzenor_tests (CTest)
+├── src/
+│   ├── main.cpp             # CLI flag handling (--version, --help, --shell-init)
+│   ├── file_manager.h       # Core class interface, caches, worker coordination
+│   ├── file_manager.cpp     # Initialization, navigation, tabs, mounts
+│   ├── fm_render.cpp        # DEC Mode 2026 frame rendering, Miller panes, 2D Grid & Inspector
+│   ├── fm_input.cpp         # Keyboard & mouse event handling (q vs Q, clickable [V])
+│   ├── fm_ops.cpp           # File ops, trash, delta copy, ripgrep process-group search
+│   ├── fm_overlays.cpp      # Modals, Task Queue, Trash Manager, Mounts, Disk Usage
+│   ├── fm_workers.cpp       # Thread pool, PNG/JPEG/GIF/BMP/WEBP header parser, inotify
+│   ├── plugin_manager.*     # Embedded Lua 5.4 / 5.5 plugin runtime
+│   ├── file_entry.*         # Entry metadata model
+│   └── utils.*              # Color engine, config/theme loaders, --shell-init emitters
+└── tests/
+    └── unit_tests.cpp       # Automated CTest suite linked against fyzenor_core
+```
+
+---
+
+## 11. Troubleshooting FAQ
+
+- `fatal error: filesystem: No such file or directory`: Upgrade to GCC 8+ / Clang 7+, or link `-lstdc++fs` on legacy toolchains.
+- Garbled icons or mojibake: Ensure a UTF-8 locale (`LANG=en_US.UTF-8`) and configure a Nerd Font in your terminal emulator.
+- Color loss inside `tmux` or Neovim `:terminal`: Fyzenor applies `hexTo256` RGB distance matching automatically; ensure `TERM` is `xterm-256color` or `tmux-256color`.
+- Verify installation & binary version: Run `fyzenor --version` (outputs `Fyzenor version 4.4.0`).
