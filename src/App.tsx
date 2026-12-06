@@ -34,9 +34,10 @@ import {
   PanelLeftOpen,
   X,
   LayoutGrid,
+  Folder,
 } from "lucide-react";
 
-export type ChapterType = "essentials" | "v4.3" | "engine" | "reference";
+export type ChapterType = "essentials" | "v4.4" | "engine" | "reference";
 
 interface DocSection {
   id: string;
@@ -56,7 +57,7 @@ const chapters: {
   count: number;
 }[] = [
   { id: "all", label: "All Topics", count: 19 },
-  { id: "v4.3", label: "v4.3.0", count: 8 },
+  { id: "v4.4", label: "v4.4.0", count: 8 },
   { id: "essentials", label: "Essentials", count: 5 },
   { id: "engine", label: "Engine", count: 4 },
   { id: "reference", label: "Reference", count: 2 },
@@ -110,86 +111,86 @@ const sections: DocSection[] = [
     description: "Seamless terminal-to-desktop drag-and-drop file transfers via OSC 52 and desktop portals.",
   },
 
-  // Chapter 02: What's New in v4.3.0
+  // Chapter 02: What's New in v4.4.0
   {
     id: "gridview",
     title: "2D Grid View",
     icon: <LayoutGrid size={17} />,
-    chapter: "v4.3",
+    chapter: "v4.4",
     chapterNum: "02",
-    chapterTitle: "WHAT'S NEW IN v4.3.0",
-    description: "Adaptive 2D thumbnail card grid with aspect-ratio letterboxing, TrueColor ANSI fallback, and safe in-memory previews.",
-    badge: "v4.3.0",
+    chapterTitle: "WHAT'S NEW IN v4.4.0",
+    description: "Adaptive 2D thumbnail card grid (cardW = 20) with Media & File Details Inspector, zero-dep image header dimensions, and letterboxed previews.",
+    badge: "v4.4.0",
   },
   {
     id: "neovim",
     title: "Neovim Plugin",
     icon: <Terminal size={17} />,
-    chapter: "v4.3",
+    chapter: "v4.4",
     chapterNum: "02",
-    chapterTitle: "WHAT'S NEW IN v4.3.0",
+    chapterTitle: "WHAT'S NEW IN v4.4.0",
     description: "Native Neovim Lua integration with oil.nvim-style floating buffers and directional window management.",
-    badge: "v4.3.0",
+    badge: "v4.4.0",
   },
   {
     id: "plugins",
     title: "Lua Plugins",
     icon: <Puzzle size={17} />,
-    chapter: "v4.3",
+    chapter: "v4.4",
     chapterNum: "02",
-    chapterTitle: "WHAT'S NEW IN v4.3.0",
-    description: "Lightweight embedded Lua 5.4 scripting engine to automate tasks and bind custom shortcuts.",
-    badge: "v4.3.0",
+    chapterTitle: "WHAT'S NEW IN v4.4.0",
+    description: "Lightweight embedded Lua 5.4 / 5.5 scripting engine to automate tasks and bind custom shortcuts.",
+    badge: "v4.4.0",
   },
   {
     id: "diskusage",
     title: "Visual Disk Usage",
     icon: <HardDrive size={17} />,
-    chapter: "v4.3",
+    chapter: "v4.4",
     chapterNum: "02",
-    chapterTitle: "WHAT'S NEW IN v4.3.0",
+    chapterTitle: "WHAT'S NEW IN v4.4.0",
     description: "Real-time visual disk usage explorer with colorized gauge bars and instant sub-directory navigation.",
-    badge: "v4.3.0",
+    badge: "v4.4.0",
   },
   {
     id: "modals",
     title: "Creation & Modals",
     icon: <FolderPlus size={17} />,
-    chapter: "v4.3",
+    chapter: "v4.4",
     chapterNum: "02",
-    chapterTitle: "WHAT'S NEW IN v4.3.0",
+    chapterTitle: "WHAT'S NEW IN v4.4.0",
     description: "Centered interactive modal dialogs featuring dynamic Nerd Font icon morphing as you type.",
-    badge: "v4.3.0",
+    badge: "v4.4.0",
   },
   {
     id: "terminals",
     title: "Terminals & Truecolor",
     icon: <Monitor size={17} />,
-    chapter: "v4.3",
+    chapter: "v4.4",
     chapterNum: "02",
-    chapterTitle: "WHAT'S NEW IN v4.3.0",
+    chapterTitle: "WHAT'S NEW IN v4.4.0",
     description: "Universal 256-color matching and DEC 2026 synchronized terminal rendering.",
-    badge: "v4.3.0",
+    badge: "v4.4.0",
   },
   {
     id: "mouse",
     title: "Mouse & Pane Scroll",
     icon: <MousePointer size={17} />,
-    chapter: "v4.3",
+    chapter: "v4.4",
     chapterNum: "02",
-    chapterTitle: "WHAT'S NEW IN v4.3.0",
+    chapterTitle: "WHAT'S NEW IN v4.4.0",
     description: "Pane-aware mouse hovering and independent scroll tracking without moving cursor.",
-    badge: "v4.3.0",
+    badge: "v4.4.0",
   },
   {
     id: "cursormemory",
     title: "Cursor Memory",
     icon: <History size={17} />,
-    chapter: "v4.3",
+    chapter: "v4.4",
     chapterNum: "02",
-    chapterTitle: "WHAT'S NEW IN v4.3.0",
+    chapterTitle: "WHAT'S NEW IN v4.4.0",
     description: "Persistent filename tracking that preserves cursor selection across sort and filter changes.",
-    badge: "v4.3.0",
+    badge: "v4.4.0",
   },
 
   // Chapter 03: Engine & Architecture
@@ -286,7 +287,7 @@ export default function App() {
   // Terminal Simulator State
   const [termInput, setTermInput] = useState<string>("");
   const [termLines, setTermLines] = useState<string[]>([
-    "Fyzenor Terminal Simulator v4.3.0",
+    "Fyzenor Terminal Simulator v4.4.0",
     'Type "help" or click one of the preset commands below to test.',
     "",
   ]);
@@ -516,8 +517,8 @@ export default function App() {
       category: "View",
     },
     V: {
-      title: "2D Grid View Mode",
-      desc: "Toggles between 3-column Miller mode and 2D visual thumbnail card grid with aspect-ratio letterboxing, TrueColor ANSI fallback, and safe in-memory previews. (Alternative: Shift+V).",
+      title: "2D Grid View & Media Inspector",
+      desc: "Toggles between 3-column Miller mode and the 2D visual thumbnail card grid (cardW = 20) featuring a live Media & File Details Inspector footer, zero-dep image header dimension parsing, breadcrumb paths, aspect-ratio letterboxing, and clickable [V] toggle.",
       category: "View",
     },
     P: {
@@ -639,6 +640,16 @@ export default function App() {
       title: "Shell Command Prompt",
       desc: "Launches prompt to execute shell commands globally (append & for background tasks).",
       category: "Operations",
+    },
+    q: {
+      title: "Quit (Sync Shell CWD)",
+      desc: "Exits Fyzenor cleanly. When using the fy shell wrapper (--shell-init), automatically cd's your terminal to the last browsed folder.",
+      category: "General",
+    },
+    Q: {
+      title: "Quit Without Changing CWD",
+      desc: "Exits Fyzenor without writing the exit directory file, leaving both your interactive shell and Neovim cwd unchanged.",
+      category: "General",
     },
   };
 
@@ -769,57 +780,57 @@ export default function App() {
     },
     {
       id: "gridview",
-      title: "2D Grid View & Visual Media Explorer (V) (v4.3.0)",
-      keywords: "grid view 2d grid visual media explorer card grid thumbnails aspect ratio letterbox kitty graphics ansi half block truecolor safe cache in-memory preview V Shift+V prominence cardW cardH view_mode grid_thumbnails",
-      content: "Adaptive 2D card grid for visual media exploration. High-res 280x160 RGBA letterboxed Kitty image thumbnails with padding, 24-bit TrueColor ANSI half-block fallback, high-contrast double border selection, and safe in-memory cache/trash previews."
+      title: "2D Grid View & Media Inspector (V) (v4.4.0)",
+      keywords: "grid view 2d grid visual media explorer card grid thumbnails aspect ratio letterbox kitty graphics ansi half block truecolor safe cache in-memory preview V Shift+V prominence cardW 20 view_mode grid_thumbnails media inspector dimensions width height png jpeg gif bmp webp breadcrumb watermark",
+      content: "Adaptive 2D card grid (cardW = 20) for visual media exploration. Includes the live Media & File Details Inspector footer, zero-dependency PNG/JPEG/GIF/BMP/WEBP header dimension parsing, 280x160 RGBA letterboxed Kitty thumbnails, 24-bit TrueColor ANSI fallback, clickable [V] Columns toggle, and directory overview watermarks."
     },
     {
       id: "neovim",
-      title: "Neovim Plugin (fyzenor.nvim) (v4.3.0)",
-      keywords: "neovim nvim plugin yazi.nvim floating window split tab edit netrw hijack buffer args buflisted lazy.nvim packer vim-plug",
-      content: "Native Neovim integration inspired by yazi.nvim. Centered floating window, netrw hijacking, multi-file buffer loading across splits/tabs/args, and cwd sync."
+      title: "Neovim Plugin (fyzenor.nvim) (v4.4.0)",
+      keywords: "neovim nvim plugin yazi.nvim floating window split tab edit netrw hijack buffer args buflisted lazy.nvim packer vim-plug cwd Q",
+      content: "Native Neovim integration inspired by yazi.nvim. Centered floating window, netrw hijacking, multi-file buffer loading across splits/tabs/args, cwd sync, and Q to quit without mutating Neovim cwd."
     },
     {
       id: "plugins",
-      title: "Lua Plugin Engine (v4.3.0)",
-      keywords: "lua plugin plugins engine v4.3.0 keymaps keybindings extensions custom previewer fyzenor.add_keymap fyzenor.register_previewer fyzenor.shell_output fyzenor.prompt fyzenor.change_directory fyzenor.get_version",
-      content: "Embedded Lua plugin engine. Build custom keybindings, interactive fast-jumps, status bar extensions, and previewers without recompiling C++."
+      title: "Lua Plugin Engine (v4.4.0)",
+      keywords: "lua 5.4 5.5 plugin plugins engine v4.4.0 keymaps keybindings extensions custom previewer fyzenor.add_keymap fyzenor.register_previewer fyzenor.shell_output fyzenor.prompt fyzenor.change_directory fyzenor.get_version",
+      content: "Embedded Lua 5.4/5.5 plugin engine. Build custom keybindings, interactive fast-jumps, status bar extensions, and previewers without recompiling C++."
     },
     {
       id: "diskusage",
-      title: "Visual Disk Usage & Ncdu Mode (U) (v4.3.0)",
+      title: "Visual Disk Usage & Ncdu Mode (U) (v4.4.0)",
       keywords: "disk usage ncdu visual bar graph U size analyze space storage directory background scan symlink",
       content: "Built-in visual disk usage mode with proportional unicode bar graphs, non-blocking background folder calculation, and circular symlink protection."
     },
     {
       id: "modals",
-      title: "Unified Creation & Centered Modals (n & r) (v4.3.0)",
+      title: "Unified Creation & Centered Modals (n & r) (v4.4.0)",
       keywords: "create file folder n dynamic nerd font icon indicator morph centered modal active border utf-8 codepoint paste clipboard",
       content: "Unified file and folder creation under 'n' with real-time extension icon morphing, centered modals with theme accent borders, UTF-8 codepoint navigation, and clipboard paste."
     },
     {
       id: "terminals",
-      title: "Terminal Compatibility & Truecolor Engine (v4.3.0)",
+      title: "Terminal Compatibility & Truecolor Engine (v4.4.0)",
       keywords: "terminal truecolor 24-bit 256 colors hexto256 kitty ghostty wezterm tmux neovim alacritty synchronized updates dec 2026",
       content: "Consistent theme rendering across Kitty, Ghostty, WezTerm, Alacritty, Tmux, and Neovim with universal 256-color matching and DEC 2026 synchronized updates."
     },
     {
       id: "mouse",
-      title: "Mouse Controls & Pane-Aware Scrolling (v4.3.0)",
+      title: "Mouse Controls & Pane-Aware Scrolling (v4.4.0)",
       keywords: "mouse scroll hover pane wheel preview scrolling click dragon drag drop",
-      content: "Pane-aware mouse wheel hovering to scroll any pane without changing focus, smooth preview scrolling (Ctrl+E/Ctrl+Y), and drag-and-drop support."
+      content: "Pane-aware mouse wheel hovering to scroll any pane without changing focus, smooth preview scrolling (Ctrl+E/Ctrl+Y), clickable [V] mode toggle, and drag-and-drop support."
     },
     {
       id: "cursormemory",
-      title: "Cursor Tracking & Navigation Memory (v4.3.0)",
+      title: "Cursor Tracking & Navigation Memory (v4.4.0)",
       keywords: "cursor tracking sort memory per-directory history navigation selection scroll preserve safe recovery",
       content: "Persistent cursor tracking across sorting modes, per-directory selection memory across back/forward navigation (Ctrl+O/Ctrl+P), and safe directory recovery."
     },
     {
       id: "install",
-      title: "Smart Installer Script",
-      keywords: "install installer smart installer channel bash script curl main",
-      content: "Universal smart installer script. Installs v4.3.0 production release or optional cutting-edge beta development channel."
+      title: "Smart Installer, Shell Wrapper & Uninstall",
+      keywords: "install installer smart installer channel bash script curl main lua 5.5 ctest --shell-init zsh fish nu fy auto-cd q Q --purge cache",
+      content: "Universal smart installer with Lua 5.4/5.5 detection and automated CTest verification. Supports --shell-init wrappers for Bash/Zsh/Fish/Nushell and --purge cleanup."
     },
     {
       id: "troubleshoot",
@@ -981,37 +992,39 @@ export default function App() {
   const handlePresetCommand = (cmd: string) => {
     let output: string[] = [];
     if (cmd === "fyzenor --version") {
-      output = ["$", "fyzenor --version", "Fyzenor version 4.3.0"];
+      output = ["$", "fyzenor --version", "Fyzenor version 4.4.0"];
     } else if (cmd === "fyzenor --help") {
       output = [
         "$",
         "fyzenor --help",
         "Fyzenor - The Blazing Fast, Modern C++ Terminal File Manager",
-        "Usage: fyzenor [options]",
+        "Usage: fyzenor [options] [path]",
         "Options:",
-        "  -v, --version         Show version information",
-        "  -h, --help            Show this help message",
+        "  -v, --version            Show version information",
+        "  -h, --help               Show this help message",
+        "      --shell-init <sh>    Print shell auto-cd wrapper (bash|zsh|fish|nu)",
       ];
     } else if (cmd === "install") {
       output = [
         "$",
         "curl -fsSL https://raw.githubusercontent.com/Bimbok/fyzenor/main/install.sh | bash",
         "[*] Detecting system components...",
-        "[*] Installing packages: cmake, ncursesw, ffmpeg, bat, ripgrep...",
-        "[*] Building project binaries...",
+        "[*] Installing packages: cmake, ncursesw, lua, ffmpeg, bat, ripgrep...",
+        "[*] Building fyzenor_core and fyzenor targets...",
         "[100%] Built target fyzenor",
+        "[*] Running ctest suite... 1/1 passed",
         '[OK] Installation completed successfully! Run "fyzenor" to start.',
       ];
     } else if (cmd === "clear") {
-      setTermLines(["Fyzenor Terminal Simulator v4.3.0", ""]);
+      setTermLines(["Fyzenor Terminal Simulator v4.4.0", ""]);
       return;
     } else if (cmd === "help") {
       output = [
         "$ help",
         "Available commands:",
         "  fyzenor --version  - Check the current release version",
-        "  fyzenor --help     - Show the help manual options",
-        "  install            - Simulate installation steps",
+        "  fyzenor --help     - Show CLI flags including --shell-init",
+        "  install            - Simulate CMake + CTest installation steps",
         "  clear              - Clear this terminal output screen",
       ];
     } else {
@@ -1052,11 +1065,11 @@ export default function App() {
       items: visibleSections.filter((s) => s.chapter === "essentials"),
     },
     {
-      key: "v4.3" as const,
+      key: "v4.4" as const,
       num: "02",
-      title: "WHAT'S NEW IN v4.3.0",
-      badge: "v4.3.0",
-      items: visibleSections.filter((s) => s.chapter === "v4.3"),
+      title: "WHAT'S NEW IN v4.4.0",
+      badge: "v4.4.0",
+      items: visibleSections.filter((s) => s.chapter === "v4.4"),
     },
     {
       key: "engine" as const,
@@ -1268,8 +1281,8 @@ export default function App() {
                               {!isCompactRail && (
                                 <>
                                   <span className="zen-nav-title">{sec.title}</span>
-                                  {sec.chapter === "v4.3" && !isActive && (
-                                    <span className="zen-nav-micro-badge">v4.3</span>
+                                  {sec.chapter === "v4.4" && !isActive && (
+                                    <span className="zen-nav-micro-badge">v4.4</span>
                                   )}
                                   {isActive && (
                                     <span className="zen-nav-active-dot" />
@@ -1290,7 +1303,7 @@ export default function App() {
                 <div className="zen-sidebar-footer">
                   <div className="zen-footer-version">
                     <span className="zen-status-dot" />
-                    <span>v4.3.0 Stable • C++17</span>
+                    <span>v4.4.0 Stable • C++17</span>
                   </div>
                   <a
                     href="https://github.com/Bimbok/fyzenor"
@@ -1329,7 +1342,7 @@ export default function App() {
                   {currentSection.badge && (
                     <span className="badge badge-green">{currentSection.badge}</span>
                   )}
-                  {currentSection.chapter === "v4.3" && (
+                  {currentSection.chapter === "v4.4" && (
                     <span className="badge badge-purple">NEW RELEASE</span>
                   )}
                   <span className="badge badge-cyan">C++17</span>
@@ -1361,7 +1374,7 @@ export default function App() {
             <div className="alert-info-box">
               <Info size={20} style={{ flexShrink: 0 }} />
               <div>
-                <strong>v4.3.0 Release Highlights:</strong> Includes official native Neovim integration (<code>fyzenor.nvim</code>), embedded Lua plugin engine (<code>~/.config/fyzenor/plugins/</code>), visual disk usage analyzer (<code>U</code>), centered dynamic modals with real-time extension icon morphing (<code>n</code>/<code>r</code>), universal 256-color matching &amp; DEC 2026 synchronized updates, pane-aware mouse wheel hovering, and persistent cursor tracking across sort modes.
+                <strong>v4.4.0 Release Highlights:</strong> Features the upgraded 2D Grid View with live Media &amp; File Details Inspector (<code>cardW = 20</code>, zero-dep PNG/JPEG/GIF/BMP/WEBP dimension parsing), interactive shell auto-cd wrappers via <code>--shell-init</code> (with <kbd>Q</kbd> quit-without-cd), modular <code>fyzenor_core</code> C++17 architecture with CTest verification, Lua 5.4/5.5 plugin support, native Neovim integration (<code>fyzenor.nvim</code>), visual disk usage (<code>U</code>), centered dynamic modals (<code>n</code>/<code>r</code>), and DEC 2026 synchronized rendering.
               </div>
             </div>
 
@@ -2383,7 +2396,7 @@ pkg install clang cmake ndk-sysroot ncurses-utils ffmpeg zip bat ripgrep`}</pre>
             <h3>Smart One-Liner Installer</h3>
             <div className="code-container">
               <div className="code-header">
-                <span>Install Stable Release (v4.3.0 - Default)</span>
+                <span>Install Stable Release (v4.4.0 - Default)</span>
                 <button
                   className="copy-btn"
                   onClick={() =>
@@ -2472,26 +2485,60 @@ pkg install clang cmake ndk-sysroot ncurses-utils ffmpeg zip bat ripgrep`}</pre>
               <pre className="code-block">{`# Standard uninstall (keeps ~/.config/fyzenor)
 ./uninstall.sh
 
-# Complete purge (removes binaries, configs, and bookmarks)
+# Complete purge (removes binaries, configs, bookmarks, and ~/.cache/fyzenor)
 ./uninstall.sh --purge
 
 # Or via curl:
 curl -fsSL https://raw.githubusercontent.com/Bimbok/fyzenor/main/uninstall.sh | bash`}</pre>
             </div>
 
-            <h3>Manual Compilation</h3>
+            <h3>Shell Auto-CD Integration (<code>--shell-init</code>)</h3>
             <p>
-              If you prefer to build and run Fyzenor manually instead of using
-              the installer:
+              Generate a native shell wrapper so quitting with <kbd>q</kbd> automatically updates your terminal&apos;s current working directory. Press <kbd>Q</kbd> (Shift+Q) at any time to quit without changing your working directory.
             </p>
             <div className="code-container">
               <div className="code-header">
-                <span>Build Commands</span>
+                <span>Bash / Zsh / Fish / Nushell</span>
                 <button
                   className="copy-btn"
                   onClick={() =>
                     handleCopy(
-                      "git clone https://github.com/Bimbok/fyzenor.git\ncd fyzenor\nmkdir -p build && cd build\ncmake ..\nmake\n./fyzenor",
+                      `# Bash (~/.bashrc) or Zsh (~/.zshrc)\neval "$(fyzenor --shell-init bash)"\n\n# Fish (~/.config/fish/config.fish)\nfyzenor --shell-init fish | source\n\n# Nushell (~/.config/nushell/config.nu)\nfyzenor --shell-init nu | save -f ~/.cache/fyzenor-init.nu\nsource ~/.cache/fyzenor-init.nu`,
+                      "shell-init-cmds",
+                    )
+                  }
+                >
+                  {copiedText === "shell-init-cmds" ? (
+                    <Check size={12} />
+                  ) : (
+                    <Copy size={12} />
+                  )}
+                  {copiedText === "shell-init-cmds" ? "Copied!" : "Copy"}
+                </button>
+              </div>
+              <pre className="code-block">{`# Bash (~/.bashrc) or Zsh (~/.zshrc)
+eval "$(fyzenor --shell-init bash)" # or zsh
+
+# Fish (~/.config/fish/config.fish)
+fyzenor --shell-init fish | source
+
+# Nushell (~/.config/nushell/config.nu)
+fyzenor --shell-init nu | save -f ~/.cache/fyzenor-init.nu
+source ~/.cache/fyzenor-init.nu`}</pre>
+            </div>
+
+            <h3>Manual Compilation</h3>
+            <p>
+              If you prefer to build and verify Fyzenor manually with CMake and CTest (supports Lua 5.4 and Lua 5.5):
+            </p>
+            <div className="code-container">
+              <div className="code-header">
+                <span>Build &amp; Test Commands</span>
+                <button
+                  className="copy-btn"
+                  onClick={() =>
+                    handleCopy(
+                      "git clone https://github.com/Bimbok/fyzenor.git\ncd fyzenor\ncmake -S . -B build -DCMAKE_BUILD_TYPE=Release\ncmake --build build -j$(nproc)\nctest --test-dir build --output-on-failure\n./build/fyzenor",
                       "manual-compile-cmds",
                     )
                   }
@@ -2506,10 +2553,10 @@ curl -fsSL https://raw.githubusercontent.com/Bimbok/fyzenor/main/uninstall.sh | 
               </div>
               <pre className="code-block">{`git clone https://github.com/Bimbok/fyzenor.git
 cd fyzenor
-mkdir -p build && cd build
-cmake ..
-make
-./fyzenor`}</pre>
+cmake -S . -B build -DCMAKE_BUILD_TYPE=Release
+cmake --build build -j$(nproc)
+ctest --test-dir build --output-on-failure
+./build/fyzenor`}</pre>
             </div>
 
             <h2>Windows Compiler Compatibility</h2>
@@ -2664,7 +2711,10 @@ make
                   >
                     Tab
                   </div>
-                  <div className="key-cap" style={{ opacity: 0.3 }}>
+                  <div
+                    className={`key-cap ${selectedKey === "q" ? "active" : ""}`}
+                    onClick={() => setSelectedKey("q")}
+                  >
                     q
                   </div>
                   <div
@@ -3581,7 +3631,7 @@ brew install lazygit`}
           <div className="animate-fade-in">
             <div style={{ display: "flex", alignItems: "center", gap: "0.75rem", marginBottom: "0.5rem", flexWrap: "wrap" }}>
               <h2>2D Grid View &amp; Visual Media Explorer (<code>V</code> / <code>Shift+V</code>)</h2>
-              <span className="badge badge-green">v4.3.0</span>
+              <span className="badge badge-green">v4.4.0</span>
               <span className="badge badge-cyan">NEW</span>
               <span className="badge badge-purple">GPU ACCELERATED</span>
               <span className="badge badge-yellow">STABLE</span>
@@ -3604,7 +3654,7 @@ brew install lazygit`}
                   1. Adaptive 2D Card Grid Geometry
                 </div>
                 <p>
-                  Calculates columns dynamically based on terminal width (<code>cardW = 16</code>, <code>cardH = 7</code>). Cards pack neatly into rows and columns with responsive margin centering. When resizing the terminal, grid geometry recalculates seamlessly.
+                  Calculates columns dynamically based on terminal width (<code>cardW = 20</code>, <code>cardH = 7</code>). Cards pack neatly into rows and columns with adaptive vertical spacing and responsive margin centering. When resizing the terminal, grid geometry recalculates seamlessly.
                 </p>
               </div>
 
@@ -3661,7 +3711,7 @@ brew install lazygit`}
 
             <div className="terminal-simulator" style={{ margin: "1.5rem 0", padding: "1.5rem", borderRadius: "12px", background: "var(--bg-card)", border: "1px solid var(--border-color)", fontFamily: "var(--font-mono)" }}>
               <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: "1rem", borderBottom: "1px solid var(--border-color)", paddingBottom: "0.5rem" }}>
-                <span style={{ color: "var(--accent-green)", fontWeight: 700 }}>Fyzenor v4.3.0 — ~/Pictures/Wallpapers</span>
+                <span style={{ color: "var(--accent-green)", fontWeight: 700 }}>Fyzenor v4.4.0 — ~/Pictures/Wallpapers</span>
                 <span style={{ background: "rgba(16, 185, 129, 0.2)", color: "var(--accent-green)", padding: "2px 8px", borderRadius: "6px", fontSize: "0.8rem", fontWeight: 700 }}>󰕰 Grid: V</span>
               </div>
 
@@ -3697,7 +3747,7 @@ brew install lazygit`}
                 {/* Card 3: Directory */}
                 <div style={{ border: "1px solid var(--border-color)", borderRadius: "8px", background: "var(--bg-surface)", padding: "8px", textAlign: "center" }}>
                   <div style={{ height: "65px", background: "rgba(6, 182, 212, 0.05)", borderRadius: "4px", display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", marginBottom: "8px", border: "1px dashed var(--border-color)" }}>
-                    <span style={{ fontSize: "1.8rem" }}>📁</span>
+                    <Folder size={24} style={{ color: "var(--accent-cyan)", marginBottom: "4px" }} />
                     <span style={{ fontSize: "0.65rem", color: "var(--accent-cyan)", fontWeight: 700 }}>[DIR] 42 items</span>
                   </div>
                   <div style={{ color: "var(--accent-cyan)", fontWeight: 700, padding: "2px 4px", fontSize: "0.75rem", whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>
@@ -3720,12 +3770,41 @@ brew install lazygit`}
                 </div>
               </div>
 
-              {/* Status footer line */}
-              <div style={{ borderTop: "1px solid var(--border-color)", paddingTop: "0.5rem", display: "flex", justifyContent: "space-between", fontSize: "0.8rem", color: "var(--text-muted)" }}>
-                <span>[1/12] cyberpunk_4k.png • 3840x2160 • 3.8 MB</span>
-                <span style={{ color: "var(--accent-cyan)" }}>[Kitty 280x160 RGBA letterboxed]</span>
+              {/* Status footer line & Media Inspector bar */}
+              <div style={{ borderTop: "1px solid var(--border-color)", paddingTop: "0.65rem", display: "flex", flexDirection: "column", gap: "0.35rem", fontSize: "0.8rem" }}>
+                <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: "0.5rem", flexWrap: "wrap" }}>
+                  <span style={{ color: "var(--text-primary)", fontWeight: 600 }}>
+                    cyberpunk_4k.png &bull; PNG Image (16:9) &bull; 3840x2160px &bull; 3.8 MB &bull; Perms 0644
+                  </span>
+                  <span style={{ color: "var(--accent-green)", fontWeight: 700 }}>
+                    [V] Columns Mode &bull; [1/12]
+                  </span>
+                </div>
+                <div style={{ display: "flex", justifyContent: "space-between", color: "var(--text-muted)", fontSize: "0.75rem" }}>
+                  <span>Path: ~/Pictures/Wallpapers/cyberpunk_4k.png</span>
+                  <span style={{ color: "var(--accent-cyan)" }}>[cardW: 20 &bull; Kitty 280x160 RGBA letterboxed]</span>
+                </div>
               </div>
             </div>
+
+            <h2 style={{ marginTop: "2.5rem" }}>Media &amp; File Details Inspector (v4.4.0)</h2>
+            <p>
+              Fyzenor v4.4.0 enhances 2D Grid View with wider cards (<code>cardW = 20</code>), adaptive vertical spacing, and a two-row <strong>Media &amp; File Details Inspector Footer</strong> tailored for fast visual scanning:
+            </p>
+            <ul>
+              <li>
+                <strong>Zero-Dependency Image Header Parser:</strong> Reads binary headers in <code>fm_workers.cpp</code> to resolve exact pixel dimensions and aspect ratios (<code>16:9</code>, <code>4:3</code>, <code>1:1</code>) for <strong>PNG, JPEG, GIF, BMP, and WEBP</strong> files without invoking external tools (falling back cleanly to <code>ffprobe</code> for video/media streams).
+              </li>
+              <li>
+                <strong>Smart File Type Classification:</strong> Displays rich human-readable descriptions such as <em>PNG Image</em>, <em>C++ Source</em>, <em>TypeScript Module</em>, <em>Shell Script</em>, or <em>Directory</em> alongside bounded-cache folder item counts (<code>dirItemCountCache</code>).
+              </li>
+              <li>
+                <strong>Live Breadcrumb &amp; Directory Watermark:</strong> Tracks the active highlighted breadcrumb path, permissions/timestamps, and an overview watermark header across grid scrolling.
+              </li>
+              <li>
+                <strong>Interactive Header Toggle:</strong> Click the <code>[V] Columns Mode</code> pill directly with the mouse or press <kbd>V</kbd> / <kbd>Shift+V</kbd> to switch views cleanly.
+              </li>
+            </ul>
 
             <h2 style={{ marginTop: "2.5rem" }}>Configuration Options (<code>config.toml</code>)</h2>
             <p>
@@ -3858,7 +3937,7 @@ grid_thumbnails = true`}
           <div className="animate-fade-in">
             <div style={{ display: "flex", alignItems: "center", gap: "0.75rem", marginBottom: "0.5rem" }}>
               <h2>Neovim Native Integration (<code>fyzenor.nvim</code>)</h2>
-              <span className="badge badge-green">v4.3.0</span>
+              <span className="badge badge-green">v4.4.0</span>
               <span className="badge badge-cyan">STABLE</span>
             </div>
             <p>
@@ -3870,7 +3949,7 @@ grid_thumbnails = true`}
             <div className="alert-info-box" style={{ marginBottom: "1.5rem" }}>
               <Info size={20} style={{ flexShrink: 0 }} />
               <div>
-                <strong>v4.3.0 Release:</strong> The Neovim plugin is included natively in the <code>main</code> branch of the repository. Works out of the box with any package manager without needing to pin a branch.
+                <strong>v4.4.0 Release:</strong> The Neovim plugin is included natively in the <code>main</code> branch of the repository. Supports <kbd>q</kbd> to close cleanly and <kbd>Q</kbd> to quit without modifying your Neovim working directory.
               </div>
             </div>
 
@@ -4126,7 +4205,12 @@ require("fyzenor").setup({
                   <tr>
                     <td><kbd>q</kbd></td>
                     <td><strong>Close / Cancel</strong></td>
-                    <td>Dismisses the Fyzenor floating window without opening files.</td>
+                    <td>Dismisses the Fyzenor floating window without opening files (syncs Neovim CWD if enabled).</td>
+                  </tr>
+                  <tr>
+                    <td><kbd>Q</kbd></td>
+                    <td><strong>Quit Without CWD Sync</strong></td>
+                    <td>Dismisses the floating window without writing the exit directory file, preserving Neovim&apos;s original CWD.</td>
                   </tr>
                 </tbody>
               </table>
@@ -4240,7 +4324,7 @@ require("fyzenor").setup({
           <div className="animate-fade-in">
             <div style={{ display: "flex", alignItems: "center", gap: "0.75rem", marginBottom: "0.5rem" }}>
               <h2>Embedded Lua Plugin Engine</h2>
-              <span className="badge badge-green">v4.3.0</span>
+              <span className="badge badge-green">v4.4.0</span>
               <span className="badge badge-cyan">STABLE</span>
             </div>
             <p>
@@ -4439,7 +4523,7 @@ git clone https://github.com/Bimbok/fyzenor-plugins.git ~/.config/fyzenor/plugin
                   <tr>
                     <td><code>fyzenor.get_version()</code></td>
                     <td><code>string</code></td>
-                    <td>Returns the current Fyzenor engine version (e.g. <code>"4.3.0"</code>).</td>
+                    <td>Returns the current Fyzenor engine version (e.g. <code>"4.4.0"</code>).</td>
                   </tr>
                 </tbody>
               </table>
@@ -4514,7 +4598,7 @@ end)`}
           <div className="animate-fade-in">
             <div style={{ display: "flex", alignItems: "center", gap: "0.75rem", marginBottom: "0.5rem" }}>
               <h2>Visual Disk Usage &amp; Bar Graph Mode (<code>U</code>)</h2>
-              <span className="badge badge-green">v4.3.0</span>
+              <span className="badge badge-green">v4.4.0</span>
               <span className="badge badge-cyan">STABLE</span>
             </div>
             <p>
@@ -4603,7 +4687,7 @@ end)`}
           <div className="animate-fade-in">
             <div style={{ display: "flex", alignItems: "center", gap: "0.75rem", marginBottom: "0.5rem" }}>
               <h2>Unified Creation &amp; Dynamic Modals (<code>n</code> / <code>r</code>)</h2>
-              <span className="badge badge-green">v4.3.0</span>
+              <span className="badge badge-green">v4.4.0</span>
               <span className="badge badge-cyan">STABLE</span>
             </div>
             <p>
@@ -4678,7 +4762,7 @@ end)`}
           <div className="animate-fade-in">
             <div style={{ display: "flex", alignItems: "center", gap: "0.75rem", marginBottom: "0.5rem" }}>
               <h2>Terminal Compatibility &amp; Truecolor Engine</h2>
-              <span className="badge badge-green">v4.3.0</span>
+              <span className="badge badge-green">v4.4.0</span>
               <span className="badge badge-cyan">STABLE</span>
             </div>
             <p>
@@ -4783,7 +4867,7 @@ end)`}
           <div className="animate-fade-in">
             <div style={{ display: "flex", alignItems: "center", gap: "0.75rem", marginBottom: "0.5rem" }}>
               <h2>Mouse Controls &amp; Pane-Aware Scrolling</h2>
-              <span className="badge badge-green">v4.3.0</span>
+              <span className="badge badge-green">v4.4.0</span>
               <span className="badge badge-cyan">STABLE</span>
             </div>
             <p>
@@ -4836,7 +4920,7 @@ end)`}
           <div className="animate-fade-in">
             <div style={{ display: "flex", alignItems: "center", gap: "0.75rem", marginBottom: "0.5rem" }}>
               <h2>Cursor Tracking &amp; Navigation Memory</h2>
-              <span className="badge badge-green">v4.3.0</span>
+              <span className="badge badge-green">v4.4.0</span>
               <span className="badge badge-cyan">STABLE</span>
             </div>
             <p>
@@ -5354,14 +5438,30 @@ end)`}
               </p>
             </div>
 
-            <h2>Repository Structure</h2>
+            <h2>Repository Structure &amp; Modular C++17 Layout</h2>
+            <p>
+              Fyzenor is organized into focused C++17 modules compiled into a reusable <code>fyzenor_core</code> static library alongside an automated CTest unit test suite:
+            </p>
             <div className="code-container">
               <pre className="code-block">{`fyzenor/
-├── src/               # Core C++ source files (file_manager, utils, plugins)
-├── install.sh         # Universal installer, updater, and manager
-├── uninstall.sh       # Standalone uninstaller script
-├── fyzenor.png        # Branding asset used in desktop entry and README
-└── Sample/            # Showcase screenshots`}</pre>
+├── CMakeLists.txt           # Builds fyzenor_core, fyzenor executable, and CTest target
+├── src/
+│   ├── main.cpp             # CLI parsing (--version, --help, --shell-init) & entry
+│   ├── file_manager.h       # Core state, caches, worker coordination, UI API
+│   ├── file_manager.cpp     # Initialization, navigation, tabs, drives/mounts
+│   ├── fm_render.cpp        # DEC 2026 frame rendering, Miller panes, 2D Grid & Inspector
+│   ├── fm_input.cpp         # Keyboard & mouse dispatcher (with Q quit-without-cd)
+│   ├── fm_ops.cpp           # Copy/move/trash/permissions & process-group ripgrep search
+│   ├── fm_overlays.cpp      # Modals, task queue, trash manager, mounts & disk usage
+│   ├── fm_workers.cpp       # Thread pool, image header parser, media previews & inotify
+│   ├── plugin_manager.*     # Embedded Lua 5.4 / 5.5 plugin runtime
+│   ├── file_entry.*         # Entry metadata & directory item representations
+│   └── utils.*              # Color conversion, config/theme loaders, --shell-init generators
+├── tests/
+│   └── unit_tests.cpp       # Automated CTest suite linked against fyzenor_core
+├── install.sh               # Installer/updater (supports Lua 5.4/5.5 & ctest verification)
+├── uninstall.sh             # Uninstaller (--purge cleans ~/.config/fyzenor & ~/.cache/fyzenor)
+└── Sample/                  # Showcase screenshots`}</pre>
             </div>
           </div>
         )}

@@ -60,7 +60,7 @@ export const Showcase: React.FC<ShowcaseProps> = ({
 
   // Terminal simulator state inside showcase
   const [showcaseTermLines, setShowcaseTermLines] = useState<string[]>([
-    "Fyzenor v4.3.0 (x86_64-linux)",
+    "Fyzenor v4.4.0 (x86_64-linux)",
     'Type "help" or click one of the preset commands below.',
   ]);
 
@@ -156,14 +156,15 @@ export const Showcase: React.FC<ShowcaseProps> = ({
   const handleShowcaseCommand = (cmd: string) => {
     let output: string[] = [];
     if (cmd === "fyzenor --version") {
-      output = ["$ fyzenor --version", "Fyzenor version 4.3.0 (built with C++17, DEC 2026 sync)"];
+      output = ["$ fyzenor --version", "Fyzenor version 4.4.0 (built with C++17, DEC 2026 sync)"];
     } else if (cmd === "install") {
       output = [
         "$ curl -fsSL https://raw.githubusercontent.com/Bimbok/fyzenor/main/install.sh | bash",
         "[*] Detecting platform... Linux x86_64",
         "[*] Packages verified: cmake, ncursesw, ffmpeg, bat, ripgrep",
-        "[*] Compiling fyzenor engine v4.3.0...",
+        "[*] Compiling fyzenor_core & fyzenor v4.4.0...",
         "[100%] Built target fyzenor",
+        "[*] Running unit tests (ctest)... 1/1 passed",
         "[OK] Installation complete! Binary installed to ~/.local/bin/fyzenor",
       ];
     } else if (cmd === "ncdu") {
@@ -173,7 +174,7 @@ export const Showcase: React.FC<ShowcaseProps> = ({
         "Total scanned: 12.4 GB across 42,108 files. Press 'U' to return.",
       ];
     } else if (cmd === "clear") {
-      setShowcaseTermLines(["Fyzenor v4.3.0 (x86_64-linux)", ""]);
+      setShowcaseTermLines(["Fyzenor v4.4.0 (x86_64-linux)", ""]);
       return;
     } else {
       output = ["$ " + cmd, "Command acknowledged in simulation."];
@@ -192,7 +193,7 @@ export const Showcase: React.FC<ShowcaseProps> = ({
             className="brand-logo-img"
           />
           <span className="brand-title">Fyzenor</span>
-          <span className="brand-version-pill">v4.3.0</span>
+          <span className="brand-version-pill">v4.4.0</span>
         </div>
 
         {/* Desktop Links */}
@@ -350,7 +351,7 @@ export const Showcase: React.FC<ShowcaseProps> = ({
         <div className="editorial-hero-content">
           <div className="editorial-hero-badge">
             <span className="dot-pulse"></span>
-            <span>Version 4.3.0 Stable Release</span>
+            <span>Version 4.4.0 Stable Release</span>
           </div>
 
           <h1 className="editorial-hero-title">
@@ -381,7 +382,7 @@ export const Showcase: React.FC<ShowcaseProps> = ({
               ) : (
                 <>
                   <Terminal size={16} />
-                  <span>Install v4.3.0</span>
+                  <span>Install v4.4.0</span>
                 </>
               )}
             </button>
@@ -493,7 +494,7 @@ export const Showcase: React.FC<ShowcaseProps> = ({
                 {gridModeView === "grid" ? (
                   <div style={{ padding: "1.25rem", background: "var(--bg-card)", borderRadius: "8px", border: "1px solid var(--border-color)", margin: "0.5rem 0" }}>
                     <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: "1rem", fontSize: "0.85rem" }}>
-                      <span style={{ color: "var(--accent-green)", fontWeight: 700 }}>󰈙 6 Media Items • Auto-Pack Grid (cardW: 16, cardH: 7)</span>
+                      <span style={{ color: "var(--accent-green)", fontWeight: 700 }}>󰈙 6 Media Items • Auto-Pack Grid (cardW: 20, Media Inspector)</span>
                       <span style={{ background: "rgba(16, 185, 129, 0.2)", color: "var(--accent-green)", padding: "2px 8px", borderRadius: "6px", fontWeight: 700 }}>󰕰 Grid: V</span>
                     </div>
 
@@ -598,7 +599,7 @@ export const Showcase: React.FC<ShowcaseProps> = ({
                           </div>
                         )}
                         <div style={{ height: "60px", background: "rgba(6, 182, 212, 0.05)", borderRadius: "4px", display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", marginBottom: "6px", border: "1px dashed var(--border-color)" }}>
-                          <span style={{ fontSize: "1.6rem" }}>📁</span>
+                          <Folder size={22} style={{ color: "var(--accent-cyan)", margin: "0 auto 4px" }} />
                           <span style={{ fontSize: "0.6rem", color: "var(--accent-cyan)", fontWeight: 700 }}>42 items</span>
                         </div>
                         <div style={{
@@ -748,7 +749,7 @@ export const Showcase: React.FC<ShowcaseProps> = ({
                     <div style={{ borderRight: "1px solid var(--border-color)", paddingRight: "0.5rem", fontSize: "0.8rem" }}>
                       <div style={{ background: "var(--accent-cyan)", color: "#000", fontWeight: 700, padding: "2px 4px", borderRadius: "3px" }}>▸ cyberpunk_4k.png</div>
                       <div style={{ padding: "2px 4px" }}>forest_mist.jpg</div>
-                      <div style={{ padding: "2px 4px", color: "var(--accent-cyan)" }}>📁 Screenshots/</div>
+                      <div style={{ padding: "2px 4px", color: "var(--accent-cyan)", display: "flex", alignItems: "center", gap: "4px" }}><Folder size={13} /> Screenshots/</div>
                       <div style={{ padding: "2px 4px" }}>retro_sunset.webp</div>
                     </div>
                     <div style={{ fontSize: "0.8rem", color: "var(--text-muted)", display: "flex", flexDirection: "column", justifyContent: "center", alignItems: "center", background: "var(--bg-surface)", borderRadius: "4px", padding: "1rem" }}>
@@ -984,7 +985,7 @@ end)`}
                 <div className="lua-test-bar">
                   <button
                     className="lua-run-btn"
-                    onClick={() => alert("Simulation: fyzenor.get_version() => '4.3.0'")}
+                    onClick={() => alert("Simulation: fyzenor.get_version() => '4.4.0'")}
                   >
                     Run fyzenor.get_version()
                   </button>
@@ -1087,7 +1088,7 @@ end)`}
           >
             <div className="card-top-row">
               <span className="card-index">01</span>
-              <span className="card-pill">v4.3.0 STABLE</span>
+              <span className="card-pill">v4.4.0 STABLE</span>
             </div>
             <h3 className="card-title">Native Neovim Integration</h3>
             <p className="card-desc">
