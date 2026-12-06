@@ -3,7 +3,7 @@
         xmlns:image="http://www.google.com/schemas/sitemap-image/1.1">
   <url>
     <loc>https://fyzenor.vercel.app/</loc>
-    <lastmod>2026-07-06</lastmod>
+    <lastmod>2026-12-06</lastmod>
     <changefreq>weekly</changefreq>
     <priority>1.0</priority>
     <image:image>
@@ -13,33 +13,18 @@
     </image:image>
     <image:image>
       <image:loc>https://fyzenor.vercel.app/Sample/1.png</image:loc>
-      <image:title>Fyzenor Main Interface Layout</image:title>
-      <image:caption>Main browser layout of Fyzenor displaying directories and metadata.</image:caption>
+      <image:title>Fyzenor Main 3-Pane Interface</image:title>
+      <image:caption>Main three-pane browser layout of Fyzenor displaying pinned folders, listing metadata, and directory previews.</image:caption>
     </image:image>
     <image:image>
       <image:loc>https://fyzenor.vercel.app/Sample/2.png</image:loc>
-      <image:title>Fyzenor Dual-Pane Mode</image:title>
-      <image:caption>Dual-pane side-by-side directory browser panel.</image:caption>
+      <image:title>Fyzenor Kitty Graphics Media Preview</image:title>
+      <image:caption>Synchronized Kitty Graphics Protocol image preview in Fyzenor.</image:caption>
     </image:image>
     <image:image>
       <image:loc>https://fyzenor.vercel.app/Sample/3.png</image:loc>
-      <image:title>Fyzenor Fuzzy Finder Window</image:title>
-      <image:caption>Fuzzy finding files and directories overlay screen.</image:caption>
-    </image:image>
-    <image:image>
-      <image:loc>https://fyzenor.vercel.app/Sample/4.png</image:loc>
-      <image:title>Fyzenor Async Task Manager</image:title>
-      <image:caption>Asynchronous copy, paste, delete, and zip task manager status.</image:caption>
-    </image:image>
-    <image:image>
-      <image:loc>https://fyzenor.vercel.app/Sample/5.png</image:loc>
-      <image:title>Fyzenor Block Mount Overlay</image:title>
-      <image:caption>Block drive and Android MTP device mounting manager.</image:caption>
-    </image:image>
-    <image:image>
-      <image:loc>https://fyzenor.vercel.app/Sample/6.png</image:loc>
-      <image:title>Fyzenor Theme Customizer Configuration</image:title>
-      <image:caption>Custom Matugen-themed colors.fz configuration file preview.</image:caption>
+      <image:title>Fyzenor Visual Disk Usage Analyzer</image:title>
+      <image:caption>Single-key ncdu-style visual disk usage explorer with proportional bars.</image:caption>
     </image:image>
   </url>
 </urlset>

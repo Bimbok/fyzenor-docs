@@ -1971,7 +1971,7 @@ export default function App() {
               <div className="card-premium" style={{ padding: "0.75rem" }}>
                 <img
                   src="/Sample/1.png"
-                  alt="Main Interface"
+                  alt="Main 3-Pane Interface"
                   style={{
                     width: "100%",
                     borderRadius: "14px",
@@ -1985,13 +1985,13 @@ export default function App() {
                     textAlign: "center",
                   }}
                 >
-                  1. Main Browser Layout
+                  1. Main 3-Pane Interface
                 </h4>
               </div>
               <div className="card-premium" style={{ padding: "0.75rem" }}>
                 <img
                   src="/Sample/2.png"
-                  alt="Dual-Pane Mode"
+                  alt="Kitty Graphics Media Preview"
                   style={{
                     width: "100%",
                     borderRadius: "14px",
@@ -2005,16 +2005,16 @@ export default function App() {
                     textAlign: "center",
                   }}
                 >
-                  2. Dual-Pane Side-by-Side Lists
+                  2. Kitty Graphics Media Preview
                 </h4>
               </div>
               <div className="card-premium" style={{ padding: "0.75rem" }}>
                 <img
                   src="/Sample/3.png"
-                  alt="Fuzzy Finder Overlay"
+                  alt="Visual Disk Usage Analyzer"
                   style={{
                     width: "100%",
-                    borderRadius: "8px",
+                    borderRadius: "14px",
                     border: "1px solid rgba(255,255,255,0.06)",
                   }}
                 />
@@ -2025,67 +2025,7 @@ export default function App() {
                     textAlign: "center",
                   }}
                 >
-                  3. Fuzzy Finder Search Window
-                </h4>
-              </div>
-              <div className="card-premium" style={{ padding: "0.75rem" }}>
-                <img
-                  src="/Sample/4.png"
-                  alt="Active Task Queues"
-                  style={{
-                    width: "100%",
-                    borderRadius: "8px",
-                    border: "1px solid rgba(255,255,255,0.06)",
-                  }}
-                />
-                <h4
-                  style={{
-                    fontSize: "0.9rem",
-                    marginTop: "0.5rem",
-                    textAlign: "center",
-                  }}
-                >
-                  4. Background Worker queue manager
-                </h4>
-              </div>
-              <div className="card-premium" style={{ padding: "0.75rem" }}>
-                <img
-                  src="/Sample/5.png"
-                  alt="Device Mounting"
-                  style={{
-                    width: "100%",
-                    borderRadius: "8px",
-                    border: "1px solid rgba(255,255,255,0.06)",
-                  }}
-                />
-                <h4
-                  style={{
-                    fontSize: "0.9rem",
-                    marginTop: "0.5rem",
-                    textAlign: "center",
-                  }}
-                >
-                  5. Device &amp; Block Mount Overlay
-                </h4>
-              </div>
-              <div className="card-premium" style={{ padding: "0.75rem" }}>
-                <img
-                  src="/Sample/6.png"
-                  alt="Metadata Inspector"
-                  style={{
-                    width: "100%",
-                    borderRadius: "8px",
-                    border: "1px solid rgba(255,255,255,0.06)",
-                  }}
-                />
-                <h4
-                  style={{
-                    fontSize: "0.9rem",
-                    marginTop: "0.5rem",
-                    textAlign: "center",
-                  }}
-                >
-                  6. Extensive Metadata Inspector
+                  3. Visual Disk Usage Analyzer
                 </h4>
               </div>
             </div>
