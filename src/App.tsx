@@ -2028,6 +2028,26 @@ export default function App() {
                   3. Visual Disk Usage Analyzer
                 </h4>
               </div>
+              <div className="card-premium" style={{ padding: "0.75rem" }}>
+                <img
+                  src="/Sample/4.png"
+                  alt="2D Grid View & Media Inspector"
+                  style={{
+                    width: "100%",
+                    borderRadius: "14px",
+                    border: "1px solid rgba(255,255,255,0.06)",
+                  }}
+                />
+                <h4
+                  style={{
+                    fontSize: "0.9rem",
+                    marginTop: "0.5rem",
+                    textAlign: "center",
+                  }}
+                >
+                  4. 2D Grid View &amp; Media Inspector
+                </h4>
+              </div>
             </div>
 
             <h2>Terminal Simulator Sandbox</h2>

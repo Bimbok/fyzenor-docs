@@ -36,6 +36,11 @@
       <image:title>Fyzenor Visual Disk Usage Analyzer</image:title>
       <image:caption>Single-key ncdu-style visual disk usage explorer with proportional bars.</image:caption>
     </image:image>
+    <image:image>
+      <image:loc>https://fyzenor.vercel.app/Sample/4.png</image:loc>
+      <image:title>Fyzenor 2D Grid View and Media Inspector</image:title>
+      <image:caption>Adaptive 2D media thumbnail card grid with live Media and File Details Inspector footer.</image:caption>
+    </image:image>
   </url>
   <url>
     <loc>https://fyzenor.vercel.app/llms.txt</loc>
