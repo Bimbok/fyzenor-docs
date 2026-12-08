@@ -88,6 +88,8 @@ Install directly from `Bimbok/fyzenor` (`main` branch):
 
 Commands: `:Fyzenor [path]`, `:Fyzenor cwd`, `:FyzenorToggle [path]`, `:FyzenorCwd`. Floating window keys: `<Enter>`, `<C-v>` (vsplit), `<C-x>` (split), `<C-t>` (tab), `<C-q>` (quickfix), `<C-y>` (yank relative paths), `<C-f>` (live grep), `C` (choose cwd), `q` (close), `Q` (close without syncing CWD).
 
+For `vyfor/cord.nvim` Discord Rich Presence (`filetype = "fyzenor"`), configure `opts.assets.fyzenor = { name = "Fyzenor", tooltip = "Fyzenor", type = "file_browser" }` so Discord shows `"Browsing files in Fyzenor"`.
+
 ## Configuration & Lua Plugin Paths
 
 - `~/.config/fyzenor/config.toml` — UI layout, `view_mode`, `grid_thumbnails`, sorting, hidden files, performance settings

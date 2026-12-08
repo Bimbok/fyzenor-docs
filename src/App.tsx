@@ -787,7 +787,7 @@ export default function App() {
     {
       id: "neovim",
       title: "Neovim Plugin (fyzenor.nvim) (v4.4.0)",
-      keywords: "neovim nvim plugin yazi.nvim floating window split tab edit netrw hijack buffer args buflisted lazy.nvim packer vim-plug cwd Q",
+      keywords: "neovim nvim plugin yazi.nvim cord.nvim discord presence file_browser floating window split tab edit netrw hijack buffer args buflisted lazy.nvim packer vim-plug cwd Q",
       content: "Native Neovim integration inspired by yazi.nvim. Centered floating window, netrw hijacking, multi-file buffer loading across splits/tabs/args, cwd sync, and Q to quit without mutating Neovim cwd."
     },
     {
@@ -4276,6 +4276,67 @@ require("fyzenor").setup({
                   </tr>
                 </tbody>
               </table>
+            </div>
+
+            <h2 style={{ marginTop: "2.5rem" }}>Discord Rich Presence (<code>cord.nvim</code>)</h2>
+            <p>
+              <code>fyzenor.nvim</code> sets the floating terminal buffer filetype to <code>"fyzenor"</code>. If you use{" "}
+              <a href="https://github.com/vyfor/cord.nvim" target="_blank" rel="noreferrer" style={{ color: "var(--accent-cyan)", fontWeight: 600 }}>vyfor/cord.nvim</a>{" "}
+              for Discord Rich Presence, map the <code>fyzenor</code> filetype as a <code>file_browser</code> asset so Discord displays{" "}
+              <strong>"Browsing files in Fyzenor"</strong> instead of a generic terminal fallback:
+            </p>
+            <div className="code-container" style={{ marginTop: "1rem" }}>
+              <div className="code-header">
+                <div className="terminal-dots">
+                  <span className="dot red" />
+                  <span className="dot yellow" />
+                  <span className="dot green" />
+                </div>
+                <span className="code-title">cord.nvim lazy.nvim opts</span>
+                <button
+                  onClick={() =>
+                    handleCopy(
+                      `{
+  "vyfor/cord.nvim",
+  build = ":Cord update",
+  event = "VeryLazy",
+  opts = {
+    assets = {
+      fyzenor = {
+        name = "Fyzenor",
+        tooltip = "Fyzenor",
+        type = "file_browser",
+      },
+    },
+  },
+}`,
+                      "cord-nvim"
+                    )
+                  }
+                  className="copy-btn"
+                >
+                  {copiedText === "cord-nvim" ? <Check size={14} /> : <Copy size={14} />}
+                  {copiedText === "cord-nvim" ? "Copied!" : "Copy"}
+                </button>
+              </div>
+              <pre className="code-block">
+                <code>
+{`{
+  "vyfor/cord.nvim",
+  build = ":Cord update",
+  event = "VeryLazy",
+  opts = {
+    assets = {
+      fyzenor = {
+        name = "Fyzenor",
+        tooltip = "Fyzenor",
+        type = "file_browser",
+      },
+    },
+  },
+}`}
+                </code>
+              </pre>
             </div>
           </div>
         )}

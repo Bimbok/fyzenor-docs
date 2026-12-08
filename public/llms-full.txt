@@ -198,6 +198,26 @@ Ships directly in the `main` branch (`plugin/`, `lua/`). Modeled after `yazi.nvi
   - `Q`: Close without modifying Neovim's working directory
   - `<F1>`: Show floating help modal
 
+### Discord Rich Presence (`cord.nvim`)
+`fyzenor.nvim` sets the floating terminal buffer filetype to `"fyzenor"`. Map it in `vyfor/cord.nvim` so Discord displays `"Browsing files in Fyzenor"`:
+
+```lua
+{
+  "vyfor/cord.nvim",
+  build = ":Cord update",
+  event = "VeryLazy",
+  opts = {
+    assets = {
+      fyzenor = {
+        name = "Fyzenor",
+        tooltip = "Fyzenor",
+        type = "file_browser",
+      },
+    },
+  },
+}
+```
+
 ---
 
 ## 7. Embedded Lua Plugin Engine (Lua 5.4 / 5.5)
