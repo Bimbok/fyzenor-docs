@@ -1,6 +1,6 @@
 # Fyzenor
 
-> Fyzenor (v4.4.0) is a fast, modular C++17 terminal file manager (`ncursesw`) featuring synchronized Kitty Graphics media previews (DEC Mode 2026), a 2D Grid Media & File Details Inspector (`V`), an embedded Lua 5.4/5.5 plugin runtime, native Neovim integration (`fyzenor.nvim`), interactive shell auto-cd wrappers (`--shell-init`), visual disk usage analysis (`U`), non-blocking task queues (`w`), and Freedesktop.org multi-partition trash (`d`/`T`/`u`).
+> Fyzenor (v4.4.2) is a fast, modular C++17 terminal file manager (`ncursesw`) featuring synchronized Kitty Graphics media previews (DEC Mode 2026), a 2D Grid Media & File Details Inspector (`V`), an embedded Lua 5.4/5.5 plugin runtime, native Neovim integration (`fyzenor.nvim`), interactive shell auto-cd wrappers (`--shell-init`), visual disk usage analysis (`U`), non-blocking task queues (`w`), and Freedesktop.org multi-partition trash (`d`/`T`/`u`).
 
 This file provides a token-efficient quick reference for AI assistants and automated agents. For the complete, unabridged manual (full TOML schemas, Lua API, Neovim opts, keymaps, and modular C++17 architecture), read `https://fyzenor.vercel.app/llms-full.txt`.
 
@@ -12,7 +12,7 @@ This file provides a token-efficient quick reference for AI assistants and autom
 - [Official Lua Plugins](https://github.com/Bimbok/fyzenor-plugins): Community extensions (Zoxide, Git, JSON previewer)
 - [Sitemap](https://fyzenor.vercel.app/sitemap.xml): XML sitemap for search & indexing engines
 
-## Quick Start & Installation (v4.4.0)
+## Quick Start & Installation (v4.4.2)
 
 ```bash
 # Automated install / update (Linux, macOS, Termux)
@@ -35,7 +35,7 @@ ctest --test-dir build --output-on-failure
 
 ```bash
 fyzenor [directory]              # Open TUI at directory (defaults to CWD)
-fyzenor --version                # Print "Fyzenor version 4.4.0"
+fyzenor --version                # Print "Fyzenor version 4.4.2"
 fyzenor --help                   # Show CLI flags
 fyzenor --shell-init <shell>     # Emit wrapper function (bash|zsh|fish|nu)
 ```
@@ -63,8 +63,8 @@ source ~/.cache/fyzenor-init.nu
 
 ## 2D Grid Media Inspector (`V`) & Terminal Previews
 
-- Layout: Responsive multi-column card matrix (`cardW = 20`, `cardH = 7`) with adaptive vertical spacing and clickable `[V] Columns Mode` badge.
-- Media & File Details Inspector Footer: Two-row footer showing smart type labels, permissions, sizes, bounded `dirItemCountCache` item counts, live breadcrumb path, and zero-dependency binary image dimensions/aspect ratios (`PNG`, `JPEG`, `GIF`, `BMP`, `WEBP`, falling back to `ffprobe`).
+- Layout: Responsive multi-column card matrix (`cardW = 20`, `cardH = 7`) with clean rounded borders and top-right `󰕰 Grid: V` / `󰕱 Columns: V` toggle pill.
+- Media & File Details Inspector Footer: Compact metadata bar showing item title, smart type label, permissions, sizes, bounded `dirItemCountCache` item counts, single chevron scroll indicator, and zero-dependency binary image dimensions/aspect ratios (`PNG`, `JPEG`, `GIF`, `BMP`, `WEBP`, falling back to `ffprobe`).
 - Preview Backends: High-res Kitty Graphics thumbnails (Kitty, Ghostty, WezTerm, Konsole) with DEC Mode 2026 atomic updates and 24-bit TrueColor ANSI half-block fallback.
 
 ## Neovim Integration (`fyzenor.nvim`)

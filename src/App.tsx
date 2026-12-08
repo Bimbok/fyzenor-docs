@@ -57,7 +57,7 @@ const chapters: {
   count: number;
 }[] = [
   { id: "all", label: "All Topics", count: 19 },
-  { id: "v4.4", label: "v4.4.0", count: 8 },
+  { id: "v4.4", label: "v4.4.2", count: 8 },
   { id: "essentials", label: "Essentials", count: 5 },
   { id: "engine", label: "Engine", count: 4 },
   { id: "reference", label: "Reference", count: 2 },
@@ -111,16 +111,16 @@ const sections: DocSection[] = [
     description: "Seamless terminal-to-desktop drag-and-drop file transfers via OSC 52 and desktop portals.",
   },
 
-  // Chapter 02: What's New in v4.4.0
+  // Chapter 02: What's New in v4.4.2
   {
     id: "gridview",
     title: "2D Grid View",
     icon: <LayoutGrid size={17} />,
     chapter: "v4.4",
     chapterNum: "02",
-    chapterTitle: "WHAT'S NEW IN v4.4.0",
-    description: "Adaptive 2D thumbnail card grid (cardW = 20) with Media & File Details Inspector, zero-dep image header dimensions, and letterboxed previews.",
-    badge: "v4.4.0",
+    chapterTitle: "WHAT'S NEW IN v4.4.2",
+    description: "Adaptive 2D thumbnail card grid (cardW = 20) with compact Media & File Details Inspector, zero-dep image header dimensions, and letterboxed previews.",
+    badge: "v4.4.2",
   },
   {
     id: "neovim",
@@ -128,9 +128,9 @@ const sections: DocSection[] = [
     icon: <Terminal size={17} />,
     chapter: "v4.4",
     chapterNum: "02",
-    chapterTitle: "WHAT'S NEW IN v4.4.0",
+    chapterTitle: "WHAT'S NEW IN v4.4.2",
     description: "Native Neovim Lua integration with oil.nvim-style floating buffers and directional window management.",
-    badge: "v4.4.0",
+    badge: "v4.4.2",
   },
   {
     id: "plugins",
@@ -138,9 +138,9 @@ const sections: DocSection[] = [
     icon: <Puzzle size={17} />,
     chapter: "v4.4",
     chapterNum: "02",
-    chapterTitle: "WHAT'S NEW IN v4.4.0",
+    chapterTitle: "WHAT'S NEW IN v4.4.2",
     description: "Lightweight embedded Lua 5.4 / 5.5 scripting engine to automate tasks and bind custom shortcuts.",
-    badge: "v4.4.0",
+    badge: "v4.4.2",
   },
   {
     id: "diskusage",
@@ -148,9 +148,9 @@ const sections: DocSection[] = [
     icon: <HardDrive size={17} />,
     chapter: "v4.4",
     chapterNum: "02",
-    chapterTitle: "WHAT'S NEW IN v4.4.0",
+    chapterTitle: "WHAT'S NEW IN v4.4.2",
     description: "Real-time visual disk usage explorer with colorized gauge bars and instant sub-directory navigation.",
-    badge: "v4.4.0",
+    badge: "v4.4.2",
   },
   {
     id: "modals",
@@ -158,9 +158,9 @@ const sections: DocSection[] = [
     icon: <FolderPlus size={17} />,
     chapter: "v4.4",
     chapterNum: "02",
-    chapterTitle: "WHAT'S NEW IN v4.4.0",
+    chapterTitle: "WHAT'S NEW IN v4.4.2",
     description: "Centered interactive modal dialogs featuring dynamic Nerd Font icon morphing as you type.",
-    badge: "v4.4.0",
+    badge: "v4.4.2",
   },
   {
     id: "terminals",
@@ -168,9 +168,9 @@ const sections: DocSection[] = [
     icon: <Monitor size={17} />,
     chapter: "v4.4",
     chapterNum: "02",
-    chapterTitle: "WHAT'S NEW IN v4.4.0",
+    chapterTitle: "WHAT'S NEW IN v4.4.2",
     description: "Universal 256-color matching and DEC 2026 synchronized terminal rendering.",
-    badge: "v4.4.0",
+    badge: "v4.4.2",
   },
   {
     id: "mouse",
@@ -178,9 +178,9 @@ const sections: DocSection[] = [
     icon: <MousePointer size={17} />,
     chapter: "v4.4",
     chapterNum: "02",
-    chapterTitle: "WHAT'S NEW IN v4.4.0",
+    chapterTitle: "WHAT'S NEW IN v4.4.2",
     description: "Pane-aware mouse hovering and independent scroll tracking without moving cursor.",
-    badge: "v4.4.0",
+    badge: "v4.4.2",
   },
   {
     id: "cursormemory",
@@ -188,9 +188,9 @@ const sections: DocSection[] = [
     icon: <History size={17} />,
     chapter: "v4.4",
     chapterNum: "02",
-    chapterTitle: "WHAT'S NEW IN v4.4.0",
+    chapterTitle: "WHAT'S NEW IN v4.4.2",
     description: "Persistent filename tracking that preserves cursor selection across sort and filter changes.",
-    badge: "v4.4.0",
+    badge: "v4.4.2",
   },
 
   // Chapter 03: Engine & Architecture
@@ -287,7 +287,7 @@ export default function App() {
   // Terminal Simulator State
   const [termInput, setTermInput] = useState<string>("");
   const [termLines, setTermLines] = useState<string[]>([
-    "Fyzenor Terminal Simulator v4.4.0",
+    "Fyzenor Terminal Simulator v4.4.2",
     'Type "help" or click one of the preset commands below to test.',
     "",
   ]);
@@ -780,49 +780,49 @@ export default function App() {
     },
     {
       id: "gridview",
-      title: "2D Grid View & Media Inspector (V) (v4.4.0)",
+      title: "2D Grid View & Media Inspector (V) (v4.4.2)",
       keywords: "grid view 2d grid visual media explorer card grid thumbnails aspect ratio letterbox kitty graphics ansi half block truecolor safe cache in-memory preview V Shift+V prominence cardW 20 view_mode grid_thumbnails media inspector dimensions width height png jpeg gif bmp webp breadcrumb watermark",
-      content: "Adaptive 2D card grid (cardW = 20) for visual media exploration. Includes the live Media & File Details Inspector footer, zero-dependency PNG/JPEG/GIF/BMP/WEBP header dimension parsing, 280x160 RGBA letterboxed Kitty thumbnails, 24-bit TrueColor ANSI fallback, clickable [V] Columns toggle, and directory overview watermarks."
+      content: "Adaptive 2D card grid (cardW = 20) with unified single rounded borders and compact Media & File Details Inspector footer, zero-dependency PNG/JPEG/GIF/BMP/WEBP header dimension parsing, 280x160 RGBA letterboxed Kitty thumbnails, 24-bit TrueColor ANSI fallback, and top-right Grid/Columns toggle."
     },
     {
       id: "neovim",
-      title: "Neovim Plugin (fyzenor.nvim) (v4.4.0)",
+      title: "Neovim Plugin (fyzenor.nvim) (v4.4.2)",
       keywords: "neovim nvim plugin yazi.nvim cord.nvim discord presence file_browser floating window split tab edit netrw hijack buffer args buflisted lazy.nvim packer vim-plug cwd Q",
-      content: "Native Neovim integration inspired by yazi.nvim. Centered floating window, netrw hijacking, multi-file buffer loading across splits/tabs/args, cwd sync, and Q to quit without mutating Neovim cwd."
+      content: "Native Neovim integration inspired by yazi.nvim. Centered floating window, netrw hijacking, multi-file buffer loading across splits/tabs/args, cwd sync, cord.nvim Rich Presence guide, and Q to quit without mutating Neovim cwd."
     },
     {
       id: "plugins",
-      title: "Lua Plugin Engine (v4.4.0)",
-      keywords: "lua 5.4 5.5 plugin plugins engine v4.4.0 keymaps keybindings extensions custom previewer fyzenor.add_keymap fyzenor.register_previewer fyzenor.shell_output fyzenor.prompt fyzenor.change_directory fyzenor.get_version",
+      title: "Lua Plugin Engine (v4.4.2)",
+      keywords: "lua 5.4 5.5 plugin plugins engine v4.4.2 keymaps keybindings extensions custom previewer fyzenor.add_keymap fyzenor.register_previewer fyzenor.shell_output fyzenor.prompt fyzenor.change_directory fyzenor.get_version",
       content: "Embedded Lua 5.4/5.5 plugin engine. Build custom keybindings, interactive fast-jumps, status bar extensions, and previewers without recompiling C++."
     },
     {
       id: "diskusage",
-      title: "Visual Disk Usage & Ncdu Mode (U) (v4.4.0)",
+      title: "Visual Disk Usage & Ncdu Mode (U) (v4.4.2)",
       keywords: "disk usage ncdu visual bar graph U size analyze space storage directory background scan symlink",
       content: "Built-in visual disk usage mode with proportional unicode bar graphs, non-blocking background folder calculation, and circular symlink protection."
     },
     {
       id: "modals",
-      title: "Unified Creation & Centered Modals (n & r) (v4.4.0)",
+      title: "Unified Creation & Centered Modals (n & r) (v4.4.2)",
       keywords: "create file folder n dynamic nerd font icon indicator morph centered modal active border utf-8 codepoint paste clipboard",
-      content: "Unified file and folder creation under 'n' with real-time extension icon morphing, centered modals with theme accent borders, UTF-8 codepoint navigation, and clipboard paste."
+      content: "Unified file and folder creation under 'n' with expanded Nerd Font v3 extension morphing (APK, Hyprland, Discord, PyTorch, ML models), centered modals, UTF-8 codepoint navigation, and clipboard paste."
     },
     {
       id: "terminals",
-      title: "Terminal Compatibility & Truecolor Engine (v4.4.0)",
-      keywords: "terminal truecolor 24-bit 256 colors hexto256 kitty ghostty wezterm tmux neovim alacritty synchronized updates dec 2026",
-      content: "Consistent theme rendering across Kitty, Ghostty, WezTerm, Alacritty, Tmux, and Neovim with universal 256-color matching and DEC 2026 synchronized updates."
+      title: "Terminal Compatibility & Truecolor Engine (v4.4.2)",
+      keywords: "terminal truecolor 24-bit 256 colors hexto256 kitty ghostty wezterm tmux neovim alacritty synchronized updates dec 2026 responsive layout",
+      content: "Consistent theme rendering across Kitty, Ghostty, WezTerm, Alacritty, Tmux, and Neovim with universal 256-color matching, responsive small-window breakpoints, and DEC 2026 synchronized updates."
     },
     {
       id: "mouse",
-      title: "Mouse Controls & Pane-Aware Scrolling (v4.4.0)",
+      title: "Mouse Controls & Pane-Aware Scrolling (v4.4.2)",
       keywords: "mouse scroll hover pane wheel preview scrolling click dragon drag drop",
-      content: "Pane-aware mouse wheel hovering to scroll any pane without changing focus, smooth preview scrolling (Ctrl+E/Ctrl+Y), clickable [V] mode toggle, and drag-and-drop support."
+      content: "Pane-aware mouse wheel hovering to scroll any pane without changing focus, smooth preview scrolling (Ctrl+E/Ctrl+Y), clickable top-right view badge, and drag-and-drop support."
     },
     {
       id: "cursormemory",
-      title: "Cursor Tracking & Navigation Memory (v4.4.0)",
+      title: "Cursor Tracking & Navigation Memory (v4.4.2)",
       keywords: "cursor tracking sort memory per-directory history navigation selection scroll preserve safe recovery",
       content: "Persistent cursor tracking across sorting modes, per-directory selection memory across back/forward navigation (Ctrl+O/Ctrl+P), and safe directory recovery."
     },
@@ -992,7 +992,7 @@ export default function App() {
   const handlePresetCommand = (cmd: string) => {
     let output: string[] = [];
     if (cmd === "fyzenor --version") {
-      output = ["$", "fyzenor --version", "Fyzenor version 4.4.0"];
+      output = ["$", "fyzenor --version", "Fyzenor version 4.4.2"];
     } else if (cmd === "fyzenor --help") {
       output = [
         "$",
@@ -1016,7 +1016,7 @@ export default function App() {
         '[OK] Installation completed successfully! Run "fyzenor" to start.',
       ];
     } else if (cmd === "clear") {
-      setTermLines(["Fyzenor Terminal Simulator v4.4.0", ""]);
+      setTermLines(["Fyzenor Terminal Simulator v4.4.2", ""]);
       return;
     } else if (cmd === "help") {
       output = [
@@ -1067,8 +1067,8 @@ export default function App() {
     {
       key: "v4.4" as const,
       num: "02",
-      title: "WHAT'S NEW IN v4.4.0",
-      badge: "v4.4.0",
+      title: "WHAT'S NEW IN v4.4.2",
+      badge: "v4.4.2",
       items: visibleSections.filter((s) => s.chapter === "v4.4"),
     },
     {
@@ -1303,7 +1303,7 @@ export default function App() {
                 <div className="zen-sidebar-footer">
                   <div className="zen-footer-version">
                     <span className="zen-status-dot" />
-                    <span>v4.4.0 Stable • C++17</span>
+                    <span>v4.4.2 Stable • C++17</span>
                   </div>
                   <a
                     href="https://github.com/Bimbok/fyzenor"
@@ -1374,7 +1374,7 @@ export default function App() {
             <div className="alert-info-box">
               <Info size={20} style={{ flexShrink: 0 }} />
               <div>
-                <strong>v4.4.0 Release Highlights:</strong> Features the upgraded 2D Grid View with live Media &amp; File Details Inspector (<code>cardW = 20</code>, zero-dep PNG/JPEG/GIF/BMP/WEBP dimension parsing), interactive shell auto-cd wrappers via <code>--shell-init</code> (with <kbd>Q</kbd> quit-without-cd), modular <code>fyzenor_core</code> C++17 architecture with CTest verification, Lua 5.4/5.5 plugin support, native Neovim integration (<code>fyzenor.nvim</code>), visual disk usage (<code>U</code>), centered dynamic modals (<code>n</code>/<code>r</code>), and DEC 2026 synchronized rendering.
+                <strong>v4.4.2 Release Highlights:</strong> Features the refined 2D Grid View with unified rounded cards and compact Media &amp; File Details Inspector (<code>cardW = 20</code>, zero-dep PNG/JPEG/GIF/BMP/WEBP dimension parsing), responsive small-window breakpoints &amp; live-resizing Keybindings Help (<code>?</code>), expanded Nerd Font v3 icons (APK/packages, Hyprland, Discord, PyTorch/ML weights), native Neovim integration (<code>fyzenor.nvim</code> + <code>cord.nvim</code> guide), interactive shell auto-cd wrappers via <code>--shell-init</code> (with <kbd>Q</kbd> quit-without-cd), visual disk usage (<code>U</code>), centered dynamic modals (<code>n</code>/<code>r</code>), and DEC 2026 synchronized rendering.
               </div>
             </div>
 
@@ -2356,7 +2356,7 @@ pkg install clang cmake ndk-sysroot ncurses-utils ffmpeg zip bat ripgrep`}</pre>
             <h3>Smart One-Liner Installer</h3>
             <div className="code-container">
               <div className="code-header">
-                <span>Install Stable Release (v4.4.0 - Default)</span>
+                <span>Install Stable Release (v4.4.2 - Default)</span>
                 <button
                   className="copy-btn"
                   onClick={() =>
@@ -3591,20 +3591,20 @@ brew install lazygit`}
           <div className="animate-fade-in">
             <div style={{ display: "flex", alignItems: "center", gap: "0.75rem", marginBottom: "0.5rem", flexWrap: "wrap" }}>
               <h2>2D Grid View &amp; Visual Media Explorer (<code>V</code> / <code>Shift+V</code>)</h2>
-              <span className="badge badge-green">v4.4.0</span>
+              <span className="badge badge-green">v4.4.2</span>
               <span className="badge badge-cyan">NEW</span>
               <span className="badge badge-purple">GPU ACCELERATED</span>
               <span className="badge badge-yellow">STABLE</span>
             </div>
             <p>
               Fyzenor introduces a native <strong>2D Grid View</strong> mode designed for fast, modern, and beautiful visual exploration of wallpapers, photos, media archives, video clips, and directory hierarchies. 
-              Pressing <kbd>V</kbd> or <kbd>Shift+V</kbd> (or clicking the <code>[󰕰 Grid: V]</code> header badge) instantly transitions the interface from the classic 3-column Miller browsing view into an adaptive 2D thumbnail card matrix.
+              Pressing <kbd>V</kbd> or <kbd>Shift+V</kbd> (or clicking the top-right <code>󰕰 Grid: V</code> badge) instantly transitions the interface from the classic 3-column Miller browsing view into an adaptive 2D thumbnail card matrix.
             </p>
 
             <div className="alert-info-box" style={{ marginBottom: "1.5rem" }}>
               <Info size={20} style={{ flexShrink: 0 }} />
               <div>
-                <strong>Single-Key Mode Switching:</strong> Press <kbd>V</kbd> (or <kbd>Shift+V</kbd>) in normal mode to toggle between 3-Column Miller View and 2D Grid View. You can also click the <code>[󰕰 Grid: V]</code> or <code>[󰕰 Columns: V]</code> badge in the header top bar.
+                <strong>Single-Key Mode Switching:</strong> Press <kbd>V</kbd> (or <kbd>Shift+V</kbd>) in normal mode to toggle between 3-Column Miller View and 2D Grid View. You can also click the top-right <code>󰕰 Grid: V</code> or <code>󰕱 Columns: V</code> badge in the header top bar.
               </div>
             </div>
 
@@ -3638,10 +3638,10 @@ brew install lazygit`}
 
               <div className="card-premium">
                 <div style={{ color: "var(--accent-pink)", fontWeight: 800, fontSize: "1.2rem", marginBottom: "0.5rem" }}>
-                  4. High-Visibility Selection Prominence
+                  4. Clean Single-Line Selection Cards
                 </div>
                 <p>
-                  Active cards feature bold double-line borders (<code>╔═◆═╗</code>), a centered cyan selection diamond (<code>◆</code>), and a full-width high-contrast filename selection pill (<code>▸ name ◂</code>). Inactive cards maintain subtle single borders (<code>┌─────┐</code>).
+                  Both active and inactive cards use clean single-line rounded borders (<code>╭───╮</code>), while the hovered card highlights with an active accent frame and subtle inner grey fill without clutter or visual ornaments.
                 </p>
               </div>
 
@@ -3671,22 +3671,21 @@ brew install lazygit`}
 
             <div className="terminal-simulator" style={{ margin: "1.5rem 0", padding: "1.5rem", borderRadius: "12px", background: "var(--bg-card)", border: "1px solid var(--border-color)", fontFamily: "var(--font-mono)" }}>
               <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: "1rem", borderBottom: "1px solid var(--border-color)", paddingBottom: "0.5rem" }}>
-                <span style={{ color: "var(--accent-green)", fontWeight: 700 }}>Fyzenor v4.4.0 — ~/Pictures/Wallpapers</span>
-                <span style={{ background: "rgba(16, 185, 129, 0.2)", color: "var(--accent-green)", padding: "2px 8px", borderRadius: "6px", fontSize: "0.8rem", fontWeight: 700 }}>󰕰 Grid: V</span>
+                <span style={{ color: "var(--accent-green)", fontWeight: 700 }}>Fyzenor v4.4.2 — ~/Pictures/Wallpapers</span>
+                <span style={{ color: "var(--accent-green)", padding: "2px 8px", fontSize: "0.8rem", fontWeight: 700 }}>󰕰 Grid: V</span>
               </div>
 
               {/* Grid cards visual representation */}
               <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(140px, 1fr))", gap: "1rem", marginBottom: "1rem" }}>
                 {/* Active Card */}
-                <div style={{ border: "2px solid var(--accent-cyan)", borderRadius: "8px", background: "rgba(6, 182, 212, 0.08)", padding: "8px", textAlign: "center", position: "relative" }}>
-                  <div style={{ position: "absolute", top: "-10px", left: "50%", transform: "translateX(-50%)", background: "var(--bg-card)", padding: "0 6px", color: "var(--accent-cyan)", fontSize: "0.75rem", fontWeight: 800 }}>◆ ACTIVE</div>
+                <div style={{ border: "1px solid var(--accent-cyan)", borderRadius: "8px", background: "rgba(148, 163, 184, 0.16)", padding: "8px", textAlign: "center", position: "relative" }}>
                   <div style={{ height: "65px", background: "linear-gradient(135deg, #0f172a 0%, #1e1b4b 50%, #312e81 100%)", borderRadius: "4px", display: "flex", alignItems: "center", justifyContent: "center", marginBottom: "8px", border: "1px solid rgba(255,255,255,0.1)", overflow: "hidden" }}>
                     <div style={{ width: "80%", height: "45px", background: "linear-gradient(45deg, #06b6d4, #8b5cf6)", borderRadius: "2px", opacity: 0.85, display: "flex", alignItems: "center", justifyContent: "center", fontSize: "0.7rem", color: "#fff", fontWeight: 700 }}>
                       16:9 Letterbox
                     </div>
                   </div>
-                  <div style={{ background: "var(--accent-cyan)", color: "#000", fontWeight: 800, padding: "2px 4px", borderRadius: "4px", fontSize: "0.75rem", whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>
-                    ▸ cyberpunk_4k.png ◂
+                  <div style={{ color: "var(--accent-cyan)", fontWeight: 800, padding: "2px 4px", borderRadius: "4px", fontSize: "0.75rem", whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>
+                    cyberpunk_4k.png
                   </div>
                   <div style={{ fontSize: "0.7rem", color: "var(--text-muted)", marginTop: "4px" }}>3840x2160 • 3.8 MB</div>
                 </div>
@@ -3730,39 +3729,35 @@ brew install lazygit`}
                 </div>
               </div>
 
-              {/* Status footer line & Media Inspector bar */}
-              <div style={{ borderTop: "1px solid var(--border-color)", paddingTop: "0.65rem", display: "flex", flexDirection: "column", gap: "0.35rem", fontSize: "0.8rem" }}>
-                <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: "0.5rem", flexWrap: "wrap" }}>
-                  <span style={{ color: "var(--text-primary)", fontWeight: 600 }}>
-                    cyberpunk_4k.png &bull; PNG Image (16:9) &bull; 3840x2160px &bull; 3.8 MB &bull; Perms 0644
-                  </span>
-                  <span style={{ color: "var(--accent-green)", fontWeight: 700 }}>
-                    [V] Columns Mode &bull; [1/12]
-                  </span>
+              {/* Compact Media Inspector bar */}
+              <div style={{ borderTop: "1px solid var(--border-color)", paddingTop: "0.55rem", display: "flex", flexDirection: "column", gap: "0.35rem", fontSize: "0.8rem" }}>
+                <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: "0.5rem", flexWrap: "wrap", color: "var(--text-muted)", fontSize: "0.75rem" }}>
+                  <span style={{ color: "var(--accent-cyan)", fontWeight: 700 }}>cyberpunk_4k.png</span>
+                  <span>󰅀</span>
+                  <span>󰋚 1 of 12</span>
                 </div>
-                <div style={{ display: "flex", justifyContent: "space-between", color: "var(--text-muted)", fontSize: "0.75rem" }}>
-                  <span>Path: ~/Pictures/Wallpapers/cyberpunk_4k.png</span>
-                  <span style={{ color: "var(--accent-cyan)" }}>[cardW: 20 &bull; Kitty 280x160 RGBA letterboxed]</span>
+                <div style={{ color: "var(--text-primary)", fontWeight: 600 }}>
+                  PNG Image &bull; 3840&times;2160 (16:9) &bull; 3.8 MB &bull; Perms 0644
                 </div>
               </div>
             </div>
 
-            <h2 style={{ marginTop: "2.5rem" }}>Media &amp; File Details Inspector (v4.4.0)</h2>
+            <h2 style={{ marginTop: "2.5rem" }}>Media &amp; File Details Inspector (v4.4.2)</h2>
             <p>
-              Fyzenor v4.4.0 enhances 2D Grid View with wider cards (<code>cardW = 20</code>), adaptive vertical spacing, and a two-row <strong>Media &amp; File Details Inspector Footer</strong> tailored for fast visual scanning:
+              Fyzenor v4.4.2 enhances 2D Grid View with wider cards (<code>cardW = 20</code>), clean single-line rounded selection styling, and a compact <strong>Media &amp; File Details Inspector Footer</strong> tailored for fast visual scanning without wasting card space:
             </p>
             <ul>
               <li>
                 <strong>Zero-Dependency Image Header Parser:</strong> Reads binary headers in <code>fm_workers.cpp</code> to resolve exact pixel dimensions and aspect ratios (<code>16:9</code>, <code>4:3</code>, <code>1:1</code>) for <strong>PNG, JPEG, GIF, BMP, and WEBP</strong> files without invoking external tools (falling back cleanly to <code>ffprobe</code> for video/media streams).
               </li>
               <li>
-                <strong>Smart File Type Classification:</strong> Displays rich human-readable descriptions such as <em>PNG Image</em>, <em>C++ Source</em>, <em>TypeScript Module</em>, <em>Shell Script</em>, or <em>Directory</em> alongside bounded-cache folder item counts (<code>dirItemCountCache</code>).
+                <strong>Smart File Type Classification &amp; Nerd Font v3 Icons:</strong> Displays rich human-readable descriptions and dedicated glyphs for Android packages (<code>.apk</code>, <code>.apks</code>, <code>.apkm</code>), Hyprland configs, Discord folders, PyTorch/ML weights (<code>.pt</code>, <code>.pth</code>, <code>.safetensors</code>, <code>.onnx</code>, <code>.gguf</code>), OS installers (<code>.deb</code>, <code>.rpm</code>, <code>.AppImage</code>, <code>.iso</code>), and folder item counts (<code>dirItemCountCache</code>).
               </li>
               <li>
-                <strong>Live Breadcrumb &amp; Directory Watermark:</strong> Tracks the active highlighted breadcrumb path, permissions/timestamps, and an overview watermark header across grid scrolling.
+                <strong>Compact Metadata Strip &amp; Single Scroll Chevron:</strong> Shows permissions, size, timestamp, and symlink targets cleanly below the divider with a single Nerd Font scroll indicator (<code>󰅀</code>) when more grid rows exist below.
               </li>
               <li>
-                <strong>Interactive Header Toggle:</strong> Click the <code>[V] Columns Mode</code> pill directly with the mouse or press <kbd>V</kbd> / <kbd>Shift+V</kbd> to switch views cleanly.
+                <strong>Top-Right Mode Switcher:</strong> Click the top-right <code>󰕰 Grid: V</code> / <code>󰕱 Columns: V</code> pill or press <kbd>V</kbd> / <kbd>Shift+V</kbd> to switch views cleanly.
               </li>
             </ul>
 
@@ -3897,7 +3892,7 @@ grid_thumbnails = true`}
           <div className="animate-fade-in">
             <div style={{ display: "flex", alignItems: "center", gap: "0.75rem", marginBottom: "0.5rem" }}>
               <h2>Neovim Native Integration (<code>fyzenor.nvim</code>)</h2>
-              <span className="badge badge-green">v4.4.0</span>
+              <span className="badge badge-green">v4.4.2</span>
               <span className="badge badge-cyan">STABLE</span>
             </div>
             <p>
@@ -3909,7 +3904,7 @@ grid_thumbnails = true`}
             <div className="alert-info-box" style={{ marginBottom: "1.5rem" }}>
               <Info size={20} style={{ flexShrink: 0 }} />
               <div>
-                <strong>v4.4.0 Release:</strong> The Neovim plugin is included natively in the <code>main</code> branch of the repository. Supports <kbd>q</kbd> to close cleanly and <kbd>Q</kbd> to quit without modifying your Neovim working directory.
+                <strong>v4.4.2 Release:</strong> The Neovim plugin is included natively in the <code>main</code> branch of the repository. Supports <kbd>q</kbd> to close cleanly and <kbd>Q</kbd> to quit without modifying your Neovim working directory.
               </div>
             </div>
 
@@ -4345,7 +4340,7 @@ require("fyzenor").setup({
           <div className="animate-fade-in">
             <div style={{ display: "flex", alignItems: "center", gap: "0.75rem", marginBottom: "0.5rem" }}>
               <h2>Embedded Lua Plugin Engine</h2>
-              <span className="badge badge-green">v4.4.0</span>
+              <span className="badge badge-green">v4.4.2</span>
               <span className="badge badge-cyan">STABLE</span>
             </div>
             <p>
@@ -4544,7 +4539,7 @@ git clone https://github.com/Bimbok/fyzenor-plugins.git ~/.config/fyzenor/plugin
                   <tr>
                     <td><code>fyzenor.get_version()</code></td>
                     <td><code>string</code></td>
-                    <td>Returns the current Fyzenor engine version (e.g. <code>"4.4.0"</code>).</td>
+                    <td>Returns the current Fyzenor engine version (e.g. <code>"4.4.2"</code>).</td>
                   </tr>
                 </tbody>
               </table>
@@ -4619,7 +4614,7 @@ end)`}
           <div className="animate-fade-in">
             <div style={{ display: "flex", alignItems: "center", gap: "0.75rem", marginBottom: "0.5rem" }}>
               <h2>Visual Disk Usage &amp; Bar Graph Mode (<code>U</code>)</h2>
-              <span className="badge badge-green">v4.4.0</span>
+              <span className="badge badge-green">v4.4.2</span>
               <span className="badge badge-cyan">STABLE</span>
             </div>
             <p>
@@ -4708,7 +4703,7 @@ end)`}
           <div className="animate-fade-in">
             <div style={{ display: "flex", alignItems: "center", gap: "0.75rem", marginBottom: "0.5rem" }}>
               <h2>Unified Creation &amp; Dynamic Modals (<code>n</code> / <code>r</code>)</h2>
-              <span className="badge badge-green">v4.4.0</span>
+              <span className="badge badge-green">v4.4.2</span>
               <span className="badge badge-cyan">STABLE</span>
             </div>
             <p>
@@ -4783,7 +4778,7 @@ end)`}
           <div className="animate-fade-in">
             <div style={{ display: "flex", alignItems: "center", gap: "0.75rem", marginBottom: "0.5rem" }}>
               <h2>Terminal Compatibility &amp; Truecolor Engine</h2>
-              <span className="badge badge-green">v4.4.0</span>
+              <span className="badge badge-green">v4.4.2</span>
               <span className="badge badge-cyan">STABLE</span>
             </div>
             <p>
@@ -4888,7 +4883,7 @@ end)`}
           <div className="animate-fade-in">
             <div style={{ display: "flex", alignItems: "center", gap: "0.75rem", marginBottom: "0.5rem" }}>
               <h2>Mouse Controls &amp; Pane-Aware Scrolling</h2>
-              <span className="badge badge-green">v4.4.0</span>
+              <span className="badge badge-green">v4.4.2</span>
               <span className="badge badge-cyan">STABLE</span>
             </div>
             <p>
@@ -4941,7 +4936,7 @@ end)`}
           <div className="animate-fade-in">
             <div style={{ display: "flex", alignItems: "center", gap: "0.75rem", marginBottom: "0.5rem" }}>
               <h2>Cursor Tracking &amp; Navigation Memory</h2>
-              <span className="badge badge-green">v4.4.0</span>
+              <span className="badge badge-green">v4.4.2</span>
               <span className="badge badge-cyan">STABLE</span>
             </div>
             <p>

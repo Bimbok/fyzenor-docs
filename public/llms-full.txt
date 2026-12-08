@@ -1,6 +1,6 @@
-# Fyzenor v4.4.0 — Complete Technical Reference (llms-full.txt)
+# Fyzenor v4.4.2 — Complete Technical Reference (llms-full.txt)
 
-> Exhaustive documentation reference for Fyzenor v4.4.0, a fast, modular C++17 terminal file manager (`ncursesw`) with synchronized Kitty Graphics previews, 2D Grid Media & File Details Inspector, embedded Lua 5.4/5.5 scripting, native Neovim integration (`fyzenor.nvim`), shell auto-cd wrappers (`--shell-init`), visual disk usage analysis (`U`), non-blocking task queues (`w`), and Freedesktop.org multi-partition trash.
+> Exhaustive documentation reference for Fyzenor v4.4.2, a fast, modular C++17 terminal file manager (`ncursesw`) with synchronized Kitty Graphics previews, 2D Grid Media & File Details Inspector, embedded Lua 5.4/5.5 scripting, native Neovim integration (`fyzenor.nvim`), shell auto-cd wrappers (`--shell-init`), visual disk usage analysis (`U`), non-blocking task queues (`w`), and Freedesktop.org multi-partition trash.
 
 - Documentation Website: https://fyzenor.vercel.app/
 - Concise LLM Index: https://fyzenor.vercel.app/llms.txt
@@ -42,7 +42,7 @@ Fyzenor bridges raw CLI efficiency and modern desktop visual feedback while keep
 ```bash
 curl -fsSL https://raw.githubusercontent.com/Bimbok/fyzenor/main/install.sh | bash
 ```
-- Flags: `--stable` (default `main`, v4.4.0), `--beta`, `--uninstall`
+- Flags: `--stable` (default `main`, v4.4.2), `--beta`, `--uninstall`
 - Detects Lua 5.4 / 5.5, compiles via CMake, runs `ctest` unit tests, installs `fyzenor` + `fm` symlink, registers desktop entry & `fyzenor.png` icon, and generates starter configs under `~/.config/fyzenor/`.
 
 ### Manual CMake Build & Test
@@ -143,17 +143,16 @@ Shell init lines:
 
 ---
 
-## 5. 2D Grid View & Media Inspector (`v4.4.0`)
+## 5. 2D Grid View & Media Inspector (`v4.4.2`)
 
-- Card Layout: `cardW = 20`, `cardH = 7`, dynamic column packing, adaptive vertical row spacing eliminating dead bottom gaps, and centered margin alignment.
+- Card Layout: `cardW = 20`, `cardH = 7`, unified single-line rounded cards (`╭─╮` / `│` / `╰─╯`) with grey inner hover highlight, dynamic column packing, adaptive vertical row spacing, and top-right `󰕰 Grid: V` / `󰕱 Columns: V` toggle pill.
 - Thumbnails & Graphics:
   - Kitty Graphics Protocol (`a=T,i=1` atomic placement swaps, `d=A` texture pruning, 280x160 letterboxed RGBA cache across Kitty, Ghostty, WezTerm, Konsole).
   - Universal 24-bit TrueColor ANSI half-block fallback (`▀`) for non-Kitty terminals.
   - Safe In-Memory Previews: Browsing `~/.cache/fyzenor/previews` or Trash folders avoids recursive cache writes and `inotify` loops.
-- Two-Row Media & File Details Inspector Footer Bar:
-  - Row 1: Highlighted filename, smart type label (`PNG Image`, `C++ Source`, `TypeScript Module`, `Shell Script`, `Directory`, etc.), pixel resolution & aspect ratio (`16:9`, `4:3`, `1:1`) or bounded `dirItemCountCache` item count, human-readable size, POSIX permissions, and `[V] Columns Mode` clickable pill (`[index/total]`).
-  - Row 2: Live breadcrumb path and rendering status.
-- Zero-Dependency Binary Image Header Parser (`src/fm_workers.cpp`): Parses headers directly in C++ for `PNG`, `JPEG`, `GIF`, `BMP`, and `WEBP` without spawning `ffprobe`, falling back cleanly to `ffprobe` for audio/video codecs and streams.
+- Compact Media & File Details Inspector Footer Bar (`inspH = 3`):
+  - Shows highlighted item name, single Nerd Font scroll-more chevron (`󰅀`), `[index of total]` counter, smart type label (`PNG Image`, `Android Package`, `PyTorch Model / Checkpoint`, `Directory`, etc.), pixel resolution & aspect ratio (`16:9`, `4:3`, `1:1`) or bounded `dirItemCountCache` item count, human-readable size, modified timestamp, POSIX permissions, and symlink target.
+- Expanded Nerd Font v3 Icons: Native icons for Android (`.apk`, `.apks`, `.apkm`, `.xapk`, `.aab`), Hyprland (`hypr*.conf`, `.hl`, `hypr/`), Discord (`discord/`, `Vencord/`), PyTorch & ML weights (`.pt`, `.pth`, `.pt2`, `.safetensors`, `.onnx`, `.gguf`), OS bundles (`.deb`, `.rpm`, `.AppImage`, `.dmg`, `.iso`, `.wasm`), and more.
 
 ---
 
@@ -233,7 +232,7 @@ Drop scripts into `~/.config/fyzenor/plugins/<name>/init.lua`. Official plugins 
 - `fyzenor.set_status(msg, color)`: Update bottom status bar message
 - `fyzenor.get_current_directory()`: Return active tab directory path
 - `fyzenor.get_selected_path()`: Return highlighted item path
-- `fyzenor.get_version()`: Return `"4.4.0"`
+- `fyzenor.get_version()`: Return `"4.4.2"`
 
 ---
 
@@ -300,4 +299,4 @@ fyzenor/
 - `fatal error: filesystem: No such file or directory`: Upgrade to GCC 8+ / Clang 7+, or link `-lstdc++fs` on legacy toolchains.
 - Garbled icons or mojibake: Ensure a UTF-8 locale (`LANG=en_US.UTF-8`) and configure a Nerd Font in your terminal emulator.
 - Color loss inside `tmux` or Neovim `:terminal`: Fyzenor applies `hexTo256` RGB distance matching automatically; ensure `TERM` is `xterm-256color` or `tmux-256color`.
-- Verify installation & binary version: Run `fyzenor --version` (outputs `Fyzenor version 4.4.0`).
+- Verify installation & binary version: Run `fyzenor --version` (outputs `Fyzenor version 4.4.2`).
