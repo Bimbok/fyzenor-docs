@@ -1,6 +1,6 @@
 # Fyzenor
 
-> Fyzenor (v4.4.2) is a fast, modular C++17 terminal file manager (`ncursesw`) featuring synchronized Kitty Graphics media previews (DEC Mode 2026), a 2D Grid Media & File Details Inspector (`V`), an embedded Lua 5.4/5.5 plugin runtime, native Neovim integration (`fyzenor.nvim`), interactive shell auto-cd wrappers (`--shell-init`), visual disk usage analysis (`U`), non-blocking task queues (`w`), and Freedesktop.org multi-partition trash (`d`/`T`/`u`).
+> Fyzenor (v4.4.2) is a fast, modular C++17 terminal file manager (`ncursesw`) featuring synchronized Kitty Graphics media previews (DEC Mode 2026), a 2D Grid Media & File Details Inspector (`V`), an embedded Lua 5.4/5.5 plugin runtime, native Neovim integration (`fyzenor.nvim`), interactive shell auto-cd wrappers (`--shell-init`), visual disk usage analysis (`U`), non-blocking task queues (`w`), Freedesktop.org multi-partition trash (`d`/`T`), undo/redo for file operations (`u`/`R`), and zoxide-style frecency directory jumping (`Z`).
 
 This file provides a token-efficient quick reference for AI assistants and automated agents. For the complete, unabridged manual (full TOML schemas, Lua API, Neovim opts, keymaps, and modular C++17 architecture), read `https://fyzenor.vercel.app/llms-full.txt`.
 
@@ -56,8 +56,8 @@ source ~/.cache/fyzenor-init.nu
 
 ## Core Keybindings Summary
 
-- Navigation: `h`/`j`/`k`/`l` (or Arrows), `g`/`G` (top/bottom), `Ctrl+O`/`Ctrl+P`/`H` (tab history), `Tab` (switch pane)
-- Selection & File Ops: `Space`/`v` (toggle select), `a` (select all), `y`/`x`/`p` (copy/cut/paste), `Y` (paste symlink), `n` (unified create — append `/` for folder), `r` (rename/restore), `d`/`D`/`u` (trash/permanent delete/undo trash), `z`/`e` (zip/extract)
+- Navigation: `h`/`j`/`k`/`l` (or Arrows), `g`/`G` (top/bottom), `Ctrl+O`/`Ctrl+P`/`H` (tab history), `Z` (frecency jump overlay), `Tab` (switch pane)
+- Selection & File Ops: `Space`/`v` (toggle select), `a` (select all), `y`/`x`/`p` (copy/cut/paste), `Y` (paste symlink), `n` (unified create — append `/` for folder), `r` (rename/restore), `d`/`D` (trash/permanent delete), `u`/`R` (undo/redo rename, bulk rename, move, paste; `u` falls back to trash restore), `z`/`e` (zip/extract)
 - Modes & Overlays: `V` / `Shift+V` (2D Grid & Media Inspector, `cardW = 20`), `F2` (Dual-Pane), `U` (Visual Disk Usage), `w` (Task Manager), `T` (Trash Manager), `m` (Mounts/MTP), `I` (Permissions/Ownership editor), `/` (`ripgrep` search), `f` (fuzzy find), `Ctrl+G` (Lazygit), `?` (help)
 - Quit: `q` (exit cleanly & sync shell/Neovim CWD), `Q` (quit without changing shell or Neovim CWD)
 
@@ -90,9 +90,14 @@ Commands: `:Fyzenor [path]`, `:Fyzenor cwd`, `:FyzenorToggle [path]`, `:FyzenorC
 
 For `vyfor/cord.nvim` Discord Rich Presence (`filetype = "fyzenor"`), configure `opts.assets.fyzenor = { name = "Fyzenor", tooltip = "Fyzenor", type = "file_browser" }` so Discord shows `"Browsing files in Fyzenor"`.
 
+## Undo/Redo (`u` / `R`) & Frecency Jump (`Z`)
+
+- Undo/redo: bounded 50-operation in-memory history (`src/undo_history.*`) covering single/bulk rename, cut+paste move, and copy paste. Copy undo trashes the duplicate rather than deleting it; overwrite-pastes are excluded; two-phase renames reverse bulk swaps without clobbering unrelated files; a new operation clears redo.
+- Frecency jump: `Z` opens a type-to-filter overlay ranked by `rank × recency` (×4 <1h, ×2 <1d, ×0.5 <1w, ×0.25 older). Uses the `zoxide` CLI when installed (shared with shell `z`), else a local store at `~/.local/share/fyzenor/frecency` with identical scoring/matching/aging (`src/frecency.*`). Disable with `frecency = false` in `config.toml`.
+
 ## Configuration & Lua Plugin Paths
 
-- `~/.config/fyzenor/config.toml` — UI layout, `view_mode`, `grid_thumbnails`, sorting, hidden files, performance settings
+- `~/.config/fyzenor/config.toml` — UI layout, `view_mode`, `grid_thumbnails`, `frecency`, sorting, hidden files, performance settings
 - `~/.config/fyzenor/theme.toml` — 19 color parameters (Matugen compatible, `hexTo256` 256-color fallback)
 - `~/.config/fyzenor/keys.toml` — Custom key macros (`$f`, `$s` placeholders)
 - `~/.config/fyzenor/plugins/<name>/init.lua` — Embedded Lua 5.4/5.5 plugins (`add_keymap`, `register_previewer`, `prompt`, `change_directory`, `shell_output`, `set_status`, `get_version`)
@@ -100,4 +105,4 @@ For `vyfor/cord.nvim` Discord Rich Presence (`filetype = "fyzenor"`), configure 
 
 ## Architecture Overview (`fyzenor_core`)
 
-Modular C++17 static library (`fyzenor_core`) separating `main.cpp`, `file_manager.*`, `fm_render.cpp`, `fm_input.cpp`, `fm_ops.cpp`, `fm_overlays.cpp`, `fm_workers.cpp`, `plugin_manager.*`, `file_entry.*`, `utils.*`, and `tests/unit_tests.cpp` (`ctest`). Search subprocesses use POSIX process-group cancellation and atomic `searchRequestID` guards.
+Modular C++17 static library (`fyzenor_core`) separating `main.cpp`, `file_manager.*`, `fm_render.cpp`, `fm_input.cpp`, `fm_ops.cpp`, `fm_overlays.cpp`, `fm_workers.cpp`, `plugin_manager.*`, `undo_history.*` (undo/redo), `frecency.*` (zoxide/local frecency store), `file_entry.*`, `utils.*`, and `tests/unit_tests.cpp` (`ctest`). Search subprocesses use POSIX process-group cancellation and atomic `searchRequestID` guards.

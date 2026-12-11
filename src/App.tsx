@@ -35,6 +35,8 @@ import {
   X,
   LayoutGrid,
   Folder,
+  Undo2,
+  Zap,
 } from "lucide-react";
 
 export type ChapterType = "essentials" | "v4.4" | "engine" | "reference";
@@ -56,9 +58,9 @@ const chapters: {
   label: string;
   count: number;
 }[] = [
-  { id: "all", label: "All Topics", count: 19 },
+  { id: "all", label: "All Topics", count: 21 },
   { id: "v4.4", label: "v4.4.2", count: 8 },
-  { id: "essentials", label: "Essentials", count: 5 },
+  { id: "essentials", label: "Essentials", count: 7 },
   { id: "engine", label: "Engine", count: 4 },
   { id: "reference", label: "Reference", count: 2 },
 ];
@@ -100,6 +102,24 @@ const sections: DocSection[] = [
     chapterNum: "01",
     chapterTitle: "CORE ESSENTIALS",
     description: "Cross-partition safety with XDG-compliant multi-partition trashing and instant undo.",
+  },
+  {
+    id: "undo",
+    title: "Undo & Redo",
+    icon: <Undo2 size={17} />,
+    chapter: "essentials",
+    chapterNum: "01",
+    chapterTitle: "CORE ESSENTIALS",
+    description: "Reverse and replay renames, bulk renames, moves, and pastes with a bounded, data-safe operation history (u / R).",
+  },
+  {
+    id: "frecency",
+    title: "Frecency Jump",
+    icon: <Zap size={17} />,
+    chapter: "essentials",
+    chapterNum: "01",
+    chapterTitle: "CORE ESSENTIALS",
+    description: "Zoxide-style ranked directory jumping (Z) that shares your shell's zoxide database, with a dependency-free local fallback.",
   },
   {
     id: "dragdrop",
@@ -452,9 +472,19 @@ export default function App() {
       category: "File Operations",
     },
     u: {
-      title: "Undo Trash Action",
-      desc: "Undoes the last move-to-trash action, restoring files back to their original partition paths.",
+      title: "Undo File Operation",
+      desc: "Reverts the last rename, bulk rename, move, or paste (copy undo trashes the duplicate). Falls back to restoring the last trash action when no operation is left to undo.",
       category: "File Operations",
+    },
+    R: {
+      title: "Redo File Operation",
+      desc: "Replays the operation you just undid. Only entries that were actually reverted are replayed, and any new operation clears the redo stack. (U remains Visual Disk Usage.)",
+      category: "File Operations",
+    },
+    Z: {
+      title: "Frecency Jump",
+      desc: "Opens a type-to-filter overlay of directories ranked by frequency × recency. Uses your shell's zoxide database when installed, otherwise Fyzenor's own local store.",
+      category: "Navigation",
     },
     r: {
       title: "Rename / Restore",
@@ -1471,12 +1501,27 @@ export default function App() {
                   <tr>
                     <td>
                       <strong>
-                        Undo Trash Action (<code>u</code>)
+                        Undo &amp; Redo (<code>u</code> / <code>R</code>)
                       </strong>
                     </td>
                     <td>
-                      Undo the last move-to-trash action instantly, restoring
-                      items back to their original paths.
+                      Reverse and replay renames, bulk renames, moves, and
+                      pastes from a bounded 50-operation history. Copy undo
+                      trashes the duplicate instead of deleting it, and the
+                      original trash-restore undo still works as a fallback.
+                    </td>
+                  </tr>
+                  <tr>
+                    <td>
+                      <strong>
+                        Frecency Jump (<code>Z</code>)
+                      </strong>
+                    </td>
+                    <td>
+                      Jump to directories ranked by frequency × recency with a
+                      type-to-filter overlay. Shares your shell's zoxide
+                      database when available and falls back to a built-in
+                      store otherwise.
                     </td>
                   </tr>
                   <tr>
@@ -2927,6 +2972,18 @@ ctest --test-dir build --output-on-failure
                     W
                   </div>
                   <div
+                    className={`key-cap ${selectedKey === "R" ? "active" : ""}`}
+                    onClick={() => setSelectedKey("R")}
+                  >
+                    R
+                  </div>
+                  <div
+                    className={`key-cap ${selectedKey === "Z" ? "active" : ""}`}
+                    onClick={() => setSelectedKey("Z")}
+                  >
+                    Z
+                  </div>
+                  <div
                     className={`key-cap ${selectedKey === "Ctrl+W" ? "active" : ""}`}
                     onClick={() => setSelectedKey("Ctrl+W")}
                   >
@@ -3322,6 +3379,169 @@ DeletionDate=2026-07-05T20:14:05`}</pre>
                 </p>
               </div>
             </div>
+          </div>
+        )}
+
+        {activeTab === "undo" && (
+          <div className="animate-fade-in">
+            <h2>Non-Destructive Editing with Undo &amp; Redo</h2>
+            <p>
+              Fyzenor keeps a <strong>bounded, per-session operation history</strong> for the
+              file mutations you perform most often. Press <kbd>u</kbd> to undo the last
+              operation and <kbd>R</kbd> (Shift+r) to redo it. The status bar always tells you
+              exactly what happened, for example <code>Undone: Rename old.txt to new.txt</code>{" "}
+              or <code>Undone: Copy 3 items (2 ok, 1 failed)</code>.
+            </p>
+            <p>
+              <strong>Key assignment note:</strong> redo lives on <kbd>R</kbd> rather than{" "}
+              <kbd>U</kbd>, because <kbd>U</kbd> is already the Visual Disk Usage analyzer. The
+              history holds up to <strong>50 operations</strong> (<code>UndoHistory::MAX_OPERATIONS</code>),
+              is stored in memory only, and is cleared when Fyzenor exits.
+            </p>
+
+            <h2>Supported Operations</h2>
+            <div className="table-container">
+              <table className="doc-table">
+                <thead>
+                  <tr>
+                    <th>Operation</th>
+                    <th>Undo (<code>u</code>)</th>
+                    <th>Redo (<code>R</code>)</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <td><strong>Single rename</strong> (<code>r</code>)</td>
+                    <td>Renames the file back to its original name.</td>
+                    <td>Applies the new name again.</td>
+                  </tr>
+                  <tr>
+                    <td><strong>Bulk rename</strong> (multi-select + <code>r</code>)</td>
+                    <td>Reverts every successful rename in <strong>reverse order</strong> as one atomic history entry.</td>
+                    <td>Replays the batch in the original order.</td>
+                  </tr>
+                  <tr>
+                    <td><strong>Move</strong> (cut <code>x</code> + paste <code>p</code>)</td>
+                    <td>Moves the items back to their source directory.</td>
+                    <td>Moves them to the destination again.</td>
+                  </tr>
+                  <tr>
+                    <td><strong>Copy</strong> (yank <code>y</code> + paste <code>p</code>)</td>
+                    <td><strong>Moves the duplicate to Trash</strong> — never permanently deletes it.</td>
+                    <td>Re-copies from the original source, which is left untouched.</td>
+                  </tr>
+                  <tr>
+                    <td><strong>Move to Trash</strong> (<code>d</code>)</td>
+                    <td>Handled by the original trash-restore undo, used automatically as a fallback.</td>
+                    <td>Not applicable.</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+            <p>
+              Pasting runs on background worker threads. Fyzenor records the operation{" "}
+              <strong>only after the task reports which items actually completed</strong>, so a
+              cancelled or partially failed paste produces a history entry that matches reality
+              rather than the requested job list.
+            </p>
+
+            <h2>Safety Guarantees</h2>
+            <div className="card-grid">
+              <div className="card-premium">
+                <div style={{ color: "var(--accent-green)", fontWeight: 800, fontSize: "1.2rem", marginBottom: "0.5rem" }}>
+                  Undo Never Destroys Data
+                </div>
+                <p>
+                  Reverting a copy means discarding the duplicate Fyzenor created. That duplicate is
+                  sent through the normal Freedesktop trash pipeline (<code>gio trash</code> or
+                  partition-local trash), so even a mistaken undo stays recoverable. If no trash
+                  handler is available, the undo <strong>fails instead of deleting</strong>.
+                </p>
+              </div>
+              <div className="card-premium">
+                <div style={{ color: "var(--accent-purple)", fontWeight: 800, fontSize: "1.2rem", marginBottom: "0.5rem" }}>
+                  Overwrite-Pastes Are Excluded
+                </div>
+                <p>
+                  If you paste with <code>[r]eplace</code>, the destination held one of{" "}
+                  <em>your</em> files. Such jobs are deliberately <strong>not</strong> recorded as
+                  undoable copies, because reverting them would trash a path that used to contain
+                  your original data. <code>[k]eep both</code> pastes and pastes into empty
+                  locations are always undoable.
+                </p>
+              </div>
+              <div className="card-premium">
+                <div style={{ color: "var(--accent-orange)", fontWeight: 800, fontSize: "1.2rem", marginBottom: "0.5rem" }}>
+                  No Clobbering, Even for Swaps
+                </div>
+                <p>
+                  Renames and moves are applied with a <strong>two-phase rename</strong>{" "}
+                  (<code>source → unique temp → destination</code>), the same technique used by the
+                  bulk renamer. Cyclic renames such as swapping <code>a.txt ↔ b.txt</code> undo
+                  cleanly, and any destination now occupied by an unrelated file is skipped rather
+                  than overwritten.
+                </p>
+              </div>
+              <div className="card-premium">
+                <div style={{ color: "var(--accent-cyan)", fontWeight: 800, fontSize: "1.2rem", marginBottom: "0.5rem" }}>
+                  Honest Partial Results
+                </div>
+                <p>
+                  Only the entries that truly succeeded move to the opposite stack, so redo replays
+                  precisely what was undone. Cross-filesystem moves fall back to copy-then-delete,
+                  missing parent directories are recreated, and symlinks are preserved when copying
+                  directory trees.
+                </p>
+              </div>
+            </div>
+
+            <h2>Worked Examples</h2>
+            <h3>Rename, undo, redo</h3>
+            <div className="code-container">
+              <div className="code-header"><span>status bar messages</span></div>
+              <pre className="code-block">{`r  → rename "notes.txt" to "todo.txt"     Renamed
+u  → undo                                 Undone: Rename notes.txt to todo.txt
+R  → redo                                 Redone: Rename notes.txt to todo.txt`}</pre>
+            </div>
+            <h3>Copy a folder, then change your mind</h3>
+            <div className="code-container">
+              <div className="code-header"><span>typical session</span></div>
+              <pre className="code-block">{`y  → yank ~/projects/report.pdf
+p  → paste into ~/backups                  Finished (pasted 1 items)
+u  → undo                                  Undone: Copy 1 item
+       (~/backups/report.pdf is moved to Trash, the original is untouched)
+R  → redo                                  Redone: Copy 1 item (copied again)`}</pre>
+            </div>
+            <h3>Redo is invalidated by new work</h3>
+            <p>
+              Undoing and then performing any <strong>new</strong> rename, move, or paste clears the
+              redo stack — the classic linear undo model. This prevents replaying a stale operation
+              on top of unrelated changes.
+            </p>
+
+            <h2>What Is Not Undoable</h2>
+            <ul>
+              <li><strong>Permanent delete</strong> (<code>D</code>) — by design; use trash (<code>d</code>) if you want a safety net.</li>
+              <li><strong>Archive operations</strong> (<code>z</code> zip, <code>e</code> extract) and <strong>symlink paste</strong> (<code>Y</code>).</li>
+              <li><strong>File/folder creation</strong> (<code>n</code>) and permission edits (<code>I</code>).</li>
+              <li><strong>Changes made outside Fyzenor</strong> (shell commands, other programs) — the history only records what Fyzenor itself did.</li>
+              <li>Anything from a <strong>previous run</strong>: the history is in-memory and resets on launch.</li>
+            </ul>
+
+            <h2>Internals</h2>
+            <p>
+              The engine lives in <code>src/undo_history.h</code> / <code>src/undo_history.cpp</code> and is
+              completely independent of ncurses, which makes it unit-testable.{" "}
+              <code>UndoHistory</code> stores <code>UndoOperation</code> records
+              (<code>RENAME</code>, <code>MOVE</code>, <code>COPY</code>) containing{" "}
+              <code>src → dest</code> entry pairs. Recording is mutex-guarded because background
+              paste workers push entries, while <code>undo()</code>/<code>redo()</code> run on the UI
+              thread. <code>FileManager</code> injects its existing <code>moveToTrash()</code> as the
+              trash callback, and the legacy trash undo (<code>handleUndoTrash()</code>) remains the
+              fallback when the stack is empty. Regression tests cover rename round-trips, swap
+              cycles, cross-directory moves, copy-trash semantics, directory trees with symlinks,
+              and stack rules (<code>tests/unit_tests.cpp</code>, run via <code>ctest</code>).
+            </p>
           </div>
         )}
 
@@ -4985,6 +5205,182 @@ end)`}
           </div>
         )}
 
+        {activeTab === "frecency" && (
+          <div className="animate-fade-in">
+            <h2>Frecency Jump — Zoxide-Style Directory Navigation (<code>Z</code>)</h2>
+            <p>
+              <strong>Frecency = frequency + recency.</strong> Fyzenor learns which directories you
+              actually use, then lets you jump between them by typing a few characters. Press{" "}
+              <kbd>Z</kbd>, type part of a path, and hit <kbd>Enter</kbd> — no full paths, no{" "}
+              <code>cd</code> chains, and nothing to configure. It works identically whether you
+              opened Fyzenor in <code>~/Downloads</code>, <code>/etc</code>, or a project root,
+              because the ranking is global rather than tied to one session.
+            </p>
+            <p>
+              The key deliberately mirrors <strong>Yazi</strong>, whose <kbd>Z</kbd> also opens
+              zoxide — muscle memory transfers. In Fyzenor <kbd>z</kbd> (lowercase) remains the zip
+              archiver.
+            </p>
+
+            <h2>The Overlay</h2>
+            <div className="code-container">
+              <div className="code-header"><span>Z — interactive jump</span></div>
+              <pre className="code-block">{`╭──────────────────────────────────────────────╮
+│  Frecency Jump [zoxide]                      │
+│  > fyze                            5 dirs    │
+│   148.0  ~/shared/code/working_on/fyzenor    │
+│    12.5  ~/.config/fyzenor                   │
+│    ...                                       │
+│  [Enter] Jump  [Esc] Close  [Up/Down] Select │
+╰──────────────────────────────────────────────╯`}</pre>
+            </div>
+            <div className="table-container">
+              <table className="doc-table">
+                <thead>
+                  <tr><th>Key</th><th>Action</th></tr>
+                </thead>
+                <tbody>
+                  <tr><td>Printable characters</td><td>Narrow the list (matching is case-insensitive and UTF-8 aware).</td></tr>
+                  <tr><td><code>Backspace</code></td><td>Delete one whole UTF-8 codepoint from the query.</td></tr>
+                  <tr><td><code>↑</code> / <code>↓</code>, <code>Ctrl+P</code> / <code>Ctrl+N</code></td><td>Move the selection; the list scrolls to follow.</td></tr>
+                  <tr><td><code>Enter</code></td><td>Jump to the highlighted directory (added to your back/forward history).</td></tr>
+                  <tr><td><code>Esc</code></td><td>Close the overlay without changing directory.</td></tr>
+                </tbody>
+              </table>
+            </div>
+            <p>
+              The title shows the active backend (<code>[zoxide]</code> or <code>[local]</code>),
+              paths are shortened with <code>~</code>, the current directory is excluded from the
+              list, and the match count is shown next to the query.
+            </p>
+
+            <h2>Scoring Algorithm</h2>
+            <p>
+              Every directory stores just three fields: its <strong>path</strong>, a{" "}
+              <strong>rank</strong> that starts at <code>1.0</code> and grows by <code>+1.0</code>{" "}
+              per visit, and a <strong>last-access timestamp</strong>. The displayed score is the
+              rank multiplied by a recency weight:
+            </p>
+            <div className="table-container">
+              <table className="doc-table">
+                <thead>
+                  <tr><th>Last visit</th><th>Score</th><th>Example (rank 10)</th></tr>
+                </thead>
+                <tbody>
+                  <tr><td>Within the last hour</td><td><code>rank × 4</code></td><td>40.0</td></tr>
+                  <tr><td>Within the last day</td><td><code>rank × 2</code></td><td>20.0</td></tr>
+                  <tr><td>Within the last week</td><td><code>rank ÷ 2</code></td><td>5.0</td></tr>
+                  <tr><td>Older</td><td><code>rank ÷ 4</code></td><td>2.5</td></tr>
+                </tbody>
+              </table>
+            </div>
+            <p>
+              A directory you used 10 times <strong>today</strong> (40.0) therefore outranks one you
+              used 50 times <strong>last month</strong> (12.5), and the ordering corrects itself as
+              your habits change.
+            </p>
+
+            <h3>Keyword Matching Rules</h3>
+            <ul>
+              <li><strong>Case-insensitive:</strong> <code>fyze</code> matches <code>/home/you/Fyzenor</code>.</li>
+              <li><strong>Terms must appear in order:</strong> <code>fo ba</code> matches <code>/foo/bar</code> but not <code>/bar/foo</code>.</li>
+              <li><strong>The last term must match the final path component:</strong> <code>bar</code> matches <code>/foo/bar</code> but not <code>/bar/foo</code>; <code>foo/bar</code> does not match <code>/foo/bar/baz</code>.</li>
+              <li>An empty query lists everything, ranked by score.</li>
+            </ul>
+
+            <h2>Two Backends, One Experience</h2>
+            <div className="card-grid">
+              <div className="card-premium">
+                <div style={{ color: "var(--accent-green)", fontWeight: 800, fontSize: "1.2rem", marginBottom: "0.5rem" }}>
+                  Zoxide Backend (Preferred)
+                </div>
+                <p>
+                  If <code>zoxide</code> is installed, Fyzenor shares the database your shell
+                  already uses. Visits are recorded with <code>zoxide add</code> on a detached
+                  thread so navigation never blocks, and the list is read once per overlay via{" "}
+                  <code>zoxide query --list --score</code>. Filtering then happens locally —{" "}
+                  <strong>no subprocess per keystroke and no fzf dependency</strong>. Directories you
+                  visit with shell <code>z</code> show up in Fyzenor and vice versa.
+                </p>
+              </div>
+              <div className="card-premium">
+                <div style={{ color: "var(--accent-cyan)", fontWeight: 800, fontSize: "1.2rem", marginBottom: "0.5rem" }}>
+                  Local Fallback (Zero Dependencies)
+                </div>
+                <p>
+                  Without zoxide, Fyzenor keeps its own store at{" "}
+                  <code>~/.local/share/fyzenor/frecency</code> using the{" "}
+                  <strong>identical ranking, matching, aging, and pruning rules</strong>. The file is
+                  a simple tab-separated text format (<code>rank ⇥ last_access ⇥ path</code>), saved
+                  atomically (temp file + rename) and merged with on-disk state so concurrent
+                  Fyzenor instances do not erase each other's history.
+                </p>
+              </div>
+            </div>
+            <p>
+              <strong>Deliberate design choice:</strong> Fyzenor never reads or writes zoxide's
+              binary <code>db.zo</code> directly. That format is internal, versioned, and unsafe to
+              write concurrently — only zoxide's stable CLI is used.
+            </p>
+
+            <h2>Housekeeping: Aging &amp; Pruning</h2>
+            <ul>
+              <li><strong>Aging:</strong> when the sum of all ranks exceeds <code>10000</code> (zoxide's <code>_ZO_MAXAGE</code> default), every rank is scaled so the total becomes ~90% of the budget, and entries that fall below <code>1.0</code> are deleted. Unused directories fade away instead of growing the database forever.</li>
+              <li><strong>Pruning:</strong> entries whose directory no longer exists and that have not been visited for <strong>90 days</strong> are dropped lazily on load.</li>
+              <li><strong>Recording rules:</strong> visits are captured at a single choke point (<code>syncProcessWorkingDir()</code>) covering directory changes, back/forward navigation, and the launch directory — deduplicated so reloads never inflate the rank. Non-directories and the trash view are ignored.</li>
+            </ul>
+
+            <h2>Configuration</h2>
+            <div className="code-container">
+              <div className="code-header"><span>~/.config/fyzenor/config.toml</span></div>
+              <pre className="code-block">{`[general]
+# Track visited directories for the Z frecency jump overlay.
+# Uses your shell's zoxide database when zoxide is installed,
+# otherwise a local store. Set to false to disable tracking entirely.
+frecency = true`}</pre>
+            </div>
+            <p>
+              <strong>Privacy:</strong> directory paths are stored in plaintext on your own machine
+              (in zoxide's database or Fyzenor's local file). Set <code>frecency = false</code> to
+              disable both recording and the overlay.
+            </p>
+            <p>
+              <strong>Optional shell integration:</strong> to get the most out of the shared backend,
+              install zoxide and enable it in your shell, e.g.{" "}
+              <code>eval "$(zoxide init bash)"</code> (or <code>zsh</code>, <code>fish</code>,{" "}
+              <code>nushell</code>). Fyzenor works fine without it.
+            </p>
+
+            <h2>Which Navigation Tool Should I Use?</h2>
+            <div className="table-container">
+              <table className="doc-table">
+                <thead>
+                  <tr><th>Tool</th><th>Scope</th><th>Persists?</th><th>Best for</th></tr>
+                </thead>
+                <tbody>
+                  <tr><td>Pins (<code>P</code>)</td><td>Explicit favorites</td><td>Yes (<code>~/.fm_pins</code>)</td><td>A handful of directories you always want one keystroke away.</td></tr>
+                  <tr><td>History (<code>H</code>, <code>Ctrl+O</code>/<code>Ctrl+P</code>)</td><td>Current tab, visit order</td><td>No</td><td>"Where was I a moment ago?"</td></tr>
+                  <tr><td>Frecency jump (<code>Z</code>)</td><td>All directories, ranked</td><td>Yes</td><td>"Take me to the project I work on all the time."</td></tr>
+                  <tr><td>Fuzzy find (<code>f</code>) / search (<code>/</code>)</td><td>Current directory tree</td><td>No</td><td>Locating files by name or content.</td></tr>
+                </tbody>
+              </table>
+            </div>
+
+            <h2>Internals</h2>
+            <p>
+              The implementation lives in <code>src/frecency.h</code> / <code>src/frecency.cpp</code>{" "}
+              as a self-contained <code>FrecencyStore</code> class with two interchangeable backends
+              behind one interface (<code>add()</code>, <code>ranked()</code>, <code>save()</code>),
+              selected at startup via <code>isCommandAvailable("zoxide")</code>. Scoring
+              (<code>computeScore</code>), keyword matching (<code>matches</code>), aging, pruning,
+              and text persistence are pure functions covered by unit tests
+              (<code>tests/unit_tests.cpp</code>), including clock-skew handling and paths containing
+              spaces. The overlay itself is <code>drawFrecencyOverlay()</code> in{" "}
+              <code>src/fm_overlays.cpp</code>.
+            </p>
+          </div>
+        )}
+
         {activeTab === "tasks" && (
           <div className="animate-fade-in">
             <h2>Asynchronous Task Manager (<code>w</code>)</h2>
@@ -5515,6 +5911,10 @@ show_hidden = false
 
 # Default sorting mode: "name", "size" (descending), or "date" (descending)
 sort_mode = "name"
+
+# Track visited directories for the Z frecency jump overlay.
+# Shares your shell's zoxide database when installed, otherwise uses a local store.
+frecency = true
 
 [layout]
 # Proportional width of the left parent/pinned column in normal mode (ratio 0.0 to 1.0)

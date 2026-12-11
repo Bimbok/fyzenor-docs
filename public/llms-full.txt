@@ -1,6 +1,6 @@
 # Fyzenor v4.4.2 — Complete Technical Reference (llms-full.txt)
 
-> Exhaustive documentation reference for Fyzenor v4.4.2, a fast, modular C++17 terminal file manager (`ncursesw`) with synchronized Kitty Graphics previews, 2D Grid Media & File Details Inspector, embedded Lua 5.4/5.5 scripting, native Neovim integration (`fyzenor.nvim`), shell auto-cd wrappers (`--shell-init`), visual disk usage analysis (`U`), non-blocking task queues (`w`), and Freedesktop.org multi-partition trash.
+> Exhaustive documentation reference for Fyzenor v4.4.2, a fast, modular C++17 terminal file manager (`ncursesw`) with synchronized Kitty Graphics previews, 2D Grid Media & File Details Inspector, embedded Lua 5.4/5.5 scripting, native Neovim integration (`fyzenor.nvim`), shell auto-cd wrappers (`--shell-init`), visual disk usage analysis (`U`), non-blocking task queues (`w`), Freedesktop.org multi-partition trash, undo/redo for file operations (`u`/`R`), and zoxide-style frecency directory jumping (`Z`).
 
 - Documentation Website: https://fyzenor.vercel.app/
 - Concise LLM Index: https://fyzenor.vercel.app/llms.txt
@@ -26,7 +26,7 @@ Fyzenor bridges raw CLI efficiency and modern desktop visual feedback while keep
 
 ### System Prerequisites
 - Core Build: C++17 compiler (`g++` 8+ or `clang++` 7+), `cmake`, `libncursesw5-dev` (or `ncurses` / `ncurses-utils`), Lua development headers (`lua5.4` or `lua5.5`).
-- Optional Runtime Tools: `ffmpeg` / `ffprobe` (video/image thumbnails & media info), `bat` / `batcat` (syntax highlighting), `ripgrep` (`rg` content search), `zip` / `unzip` / `7z` / `unrar`, `poppler-utils` (`pdftotext`), `mediainfo`, `lazygit`, `ripdrag` / `dragon`, `xclip` / `wl-copy` / `pbcopy`.
+- Optional Runtime Tools: `ffmpeg` / `ffprobe` (video/image thumbnails & media info), `bat` / `batcat` (syntax highlighting), `ripgrep` (`rg` content search), `zip` / `unzip` / `7z` / `unrar`, `poppler-utils` (`pdftotext`), `mediainfo`, `lazygit`, `zoxide` (shared frecency backend for `Z`), `ripdrag` / `dragon`, `xclip` / `wl-copy` / `pbcopy`.
 
 ### Distribution Packages
 - Debian / Ubuntu / Mint:
@@ -96,6 +96,7 @@ Shell init lines:
 - `PgUp` / `PgDn`: Scroll viewport by page
 - `Ctrl+O` / `Ctrl+P`: Tab-scoped Back / Forward directory history
 - `H`: Directory navigation history jump overlay
+- `Z`: Frecency jump overlay (zoxide-style ranked directories, type-to-filter, `Enter` jump, `Esc` close)
 - `Ctrl+E` / `Ctrl+Y`: Scroll right preview pane down/up without moving cursor
 - Mouse Wheel: Pane-aware scrolling (hovers over parent, file list, pinned sidebar, or preview without stealing focus)
 - Mouse Left Click / Double Click: Select card/entry, click `[V]` header pill, or double-click to open/enter
@@ -121,7 +122,8 @@ Shell init lines:
 - `Y`: Paste clipboard entries as absolute symlinks
 - `n`: Unified item creation modal with dynamic Nerd Font icon detection (append `/` for directory, nested `a/b/c.ext` auto-creates parents; `Ctrl+V` / bracketed paste; UTF-8 safe editing; `Ctrl+U`/`Ctrl+W` Readline controls)
 - `r`: Rename highlighted item / bulk-rename / restore inside Trash Manager
-- `d` / `D` / `u`: Move to Freedesktop Trash / Permanent delete / Undo last trash action
+- `d` / `D`: Move to Freedesktop Trash / Permanent delete
+- `u` / `R`: Undo / Redo last file operation (single & bulk rename, cut+paste move, copy paste). Copy undo trashes the duplicate; overwrite-pastes are excluded. With an empty history, `u` falls back to restoring the last trash action. `U` remains Visual Disk Usage.
 - `z` / `e`: Zip selected items / Extract archive (or empty trash bins inside Trash Manager)
 - `c`: Copy highlighted absolute path to clipboard
 - `I`: Interactive visual 3x3 Permissions (`chmod`) & Ownership (`chown`) editor
@@ -244,6 +246,7 @@ Drop scripts into `~/.config/fyzenor/plugins/<name>/init.lua`. Official plugins 
   - `grid_thumbnails = true`
   - `show_hidden = false`
   - `sort_mode = "name"` (`"name"`, `"size"`, `"date"`)
+  - `frecency = true` (track visited directories for the `Z` jump overlay; zoxide backend with local fallback)
   - `mouse_support = true`
   - `auto_cd = true`
 - `[layout]`: `parent_width`, `current_width`, `hide_preview`, `hide_parent`
@@ -271,7 +274,27 @@ o = 'xdg-open "$f" &'
 
 ---
 
-## 10. Modular C++17 Source Layout (`fyzenor_core`)
+## 10. Undo / Redo Operation History (`u` / `R`)
+
+- Engine: `src/undo_history.{h,cpp}` — ncurses-independent `UndoHistory` stack, bounded to 50 operations, in-memory per session, mutex-guarded recording from background paste workers, application on the UI thread.
+- Operations: `RENAME` (single & bulk), `MOVE` (cut+paste), `COPY` (paste into new paths). Permanent delete, zip/extract, symlink paste, creation, and external changes are not undoable.
+- Undo semantics: rename/move revert via two-phase rename (`src → unique temp → dest`) so bulk swaps and cycles reverse safely; copy undo moves the duplicate to Freedesktop trash instead of deleting it.
+- Safety: overwrite (`[r]eplace`) paste jobs are never recorded as undoable copies; destinations occupied by unrelated files are skipped; only successfully reverted entries move to the opposite stack; any new operation clears redo; missing parents are recreated; cross-device moves fall back to copy+delete.
+- Tests: rename round-trip, blocked redo, bulk swap, cross-directory move, copy-trash, directory trees with symlinks, stack rules.
+
+---
+
+## 11. Frecency Jump Overlay (`Z`)
+
+- Ranking: per directory `rank` (+1 per visit) and `last_access`; score = rank ×4 (<1h), ×2 (<1d), ×0.5 (<1w), ×0.25 (older). Matching is case-insensitive, terms in order, last term must match the basename.
+- Backends (`src/frecency.{h,cpp}`, `FrecencyStore`): zoxide CLI (`zoxide add` async on visit, `zoxide query --list --score` once per overlay open) when installed; otherwise a local TSV store at `~/.local/share/fyzenor/frecency` with identical rules. The binary `db.zo` is never parsed or written directly.
+- Housekeeping: aging above total rank 10000 (scale to ~90%, drop entries <1.0), prune nonexistent directories after 90 days, atomic temp+rename saves, merge-on-save for concurrent instances.
+- Recording: single choke point `syncProcessWorkingDir()` covering cd/back/forward/launch, deduplicated per path; trash view and non-directories ignored. Disable with `frecency = false`.
+- Overlay: `drawFrecencyOverlay()` (`fm_overlays.cpp`); `Enter` jump, `Esc` close, arrows/`Ctrl+N`/`Ctrl+P` select, UTF-8-aware editing, `~`-shortened paths, current directory excluded, backend badge `[zoxide]`/`[local]`. Same key as Yazi's zoxide integration; `z` remains zip.
+
+---
+
+## 12. Modular C++17 Source Layout (`fyzenor_core`)
 
 ```text
 fyzenor/
@@ -286,6 +309,8 @@ fyzenor/
 │   ├── fm_overlays.cpp      # Modals, Task Queue, Trash Manager, Mounts, Disk Usage
 │   ├── fm_workers.cpp       # Thread pool, PNG/JPEG/GIF/BMP/WEBP header parser, inotify
 │   ├── plugin_manager.*     # Embedded Lua 5.4 / 5.5 plugin runtime
+│   ├── undo_history.*       # Undo/redo operation history (u / R)
+│   ├── frecency.*           # Frecency store: zoxide CLI + local fallback (Z)
 │   ├── file_entry.*         # Entry metadata model
 │   └── utils.*              # Color engine, config/theme loaders, --shell-init emitters
 └── tests/
@@ -294,7 +319,7 @@ fyzenor/
 
 ---
 
-## 11. Troubleshooting FAQ
+## 13. Troubleshooting FAQ
 
 - `fatal error: filesystem: No such file or directory`: Upgrade to GCC 8+ / Clang 7+, or link `-lstdc++fs` on legacy toolchains.
 - Garbled icons or mojibake: Ensure a UTF-8 locale (`LANG=en_US.UTF-8`) and configure a Nerd Font in your terminal emulator.
