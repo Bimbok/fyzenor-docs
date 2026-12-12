@@ -66,6 +66,7 @@ source ~/.cache/fyzenor-init.nu
 - Layout: Responsive multi-column card matrix (`cardW = 20`, `cardH = 7`) with clean rounded borders and top-right `󰕰 Grid: V` / `󰕱 Columns: V` toggle pill.
 - Media & File Details Inspector Footer: Compact metadata bar showing item title, smart type label, permissions, sizes, bounded `dirItemCountCache` item counts, single chevron scroll indicator, and zero-dependency binary image dimensions/aspect ratios (`PNG`, `JPEG`, `GIF`, `BMP`, `WEBP`, falling back to `ffprobe`).
 - Preview Backends: High-res Kitty Graphics thumbnails (Kitty, Ghostty, WezTerm, Konsole) with DEC Mode 2026 atomic updates and 24-bit TrueColor ANSI half-block fallback.
+- Pipeline & Cache: RAM (100 previews / 1000 grid) → direct send for small PNGs → disk thumbnails in `~/.cache/fyzenor/previews/` (`<hash>.png` pane-sized, `<hash>_grid.png` 280×160, `<hash>.gthumb` ANSI text), hashed by path+mtime+size. Look-ahead prefetch of ±3 neighbours, 3 grid workers, one ffmpeg pass for both grid outputs, `-threads 1`/`-compression_level 1`, no ffprobe (built-in header parser), and `-nostdin`/`</dev/null` so preview subprocesses cannot steal keystrokes.
 
 ## Neovim Integration (`fyzenor.nvim`)
 

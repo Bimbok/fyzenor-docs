@@ -37,6 +37,7 @@ import {
   Folder,
   Undo2,
   Zap,
+  FileImage,
 } from "lucide-react";
 
 export type ChapterType = "essentials" | "v4.4" | "engine" | "reference";
@@ -58,10 +59,10 @@ const chapters: {
   label: string;
   count: number;
 }[] = [
-  { id: "all", label: "All Topics", count: 21 },
+  { id: "all", label: "All Topics", count: 22 },
   { id: "v4.4", label: "v4.4.2", count: 8 },
   { id: "essentials", label: "Essentials", count: 7 },
-  { id: "engine", label: "Engine", count: 4 },
+  { id: "engine", label: "Engine", count: 5 },
   { id: "reference", label: "Reference", count: 2 },
 ];
 
@@ -240,6 +241,15 @@ const sections: DocSection[] = [
     chapterNum: "03",
     chapterTitle: "ENGINE & ARCHITECTURE",
     description: "Decoupled multithreaded design separating ncurses render loop from filesystem I/O.",
+  },
+  {
+    id: "previews",
+    title: "Preview Pipeline & Cache",
+    icon: <FileImage size={17} />,
+    chapter: "engine",
+    chapterNum: "03",
+    chapterTitle: "ENGINE & ARCHITECTURE",
+    description: "How thumbnails are generated, cached at two resolutions, prefetched ahead of the cursor, and rendered without flicker.",
   },
   {
     id: "theming",
@@ -5875,6 +5885,132 @@ frecency = true`}</pre>
 ├── uninstall.sh             # Uninstaller (--purge cleans ~/.config/fyzenor & ~/.cache/fyzenor)
 └── Sample/                  # Showcase screenshots`}</pre>
             </div>
+          </div>
+        )}
+
+        {activeTab === "previews" && (
+          <div className="animate-fade-in">
+            <h2>The Preview Pipeline, Step by Step</h2>
+            <p>
+              Fyzenor's image previews are built around one rule:{" "}
+              <strong>the expensive work should happen once per image, ahead of time</strong> —
+              never while you are waiting for it. Every preview goes through the same five stages:
+            </p>
+            <div className="code-container">
+              <div className="code-header"><span>from cursor to pixels</span></div>
+              <pre className="code-block">{`1. RAM cache hit?        → draw instantly (the common case while scrolling)
+2. PNG already fits?     → send the original file, no ffmpeg, no cache file
+3. Disk thumbnail found? → read it, store in RAM, draw
+4. Otherwise             → run ffmpeg once, write the thumbnail to disk
+5. Read dimensions with the built-in header parser, base64-encode,
+   and transmit in 2048-char Kitty Graphics chunks (or ▀ half-blocks)`}</pre>
+            </div>
+            <p>
+              Steps 1–3 are measured in microseconds. Only step 4 involves a subprocess, and after it
+              runs once the image is permanently on the fast path (until the file changes).
+            </p>
+
+            <h2>Cache Types: Two Resolutions + One Text Fallback</h2>
+            <div className="table-container">
+              <table className="doc-table">
+                <thead>
+                  <tr><th>Cache file</th><th>Resolution</th><th>Format</th><th>Used for</th></tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <td><code>previews/&lt;hash&gt;.png</code></td>
+                    <td><strong>Variable</strong> — fits the preview pane (<code>(cols-4)×10</code> × <code>(rows-4)×20</code> px, aspect preserved)</td>
+                    <td>PNG</td>
+                    <td>Right-hand preview pane</td>
+                  </tr>
+                  <tr>
+                    <td><code>previews/&lt;hash&gt;_grid.png</code></td>
+                    <td><strong>Fixed 280×160</strong>, letterboxed with transparent padding</td>
+                    <td>RGBA PNG</td>
+                    <td>Grid view cards on Kitty-capable terminals</td>
+                  </tr>
+                  <tr>
+                    <td><code>previews/&lt;hash&gt;.gthumb</code></td>
+                    <td>14×8 pixels rendered as 4 text lines</td>
+                    <td><strong>ANSI text, not an image</strong> (<code>▀</code> half-blocks with 24-bit fg/bg colors)</td>
+                    <td>Grid view on terminals without Kitty graphics</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+            <p>
+              There are also two <strong>in-memory</strong> caches: up to <strong>100 preview images</strong>{" "}
+              (LRU) and up to <strong>1000 grid thumbnails</strong> (oldest-first eviction). Nothing
+              is written to disk while browsing the trash or Fyzenor's own cache folder — those use
+              temporary files that are removed afterwards.
+            </p>
+
+            <h3>Invalidation &amp; Sizing Rules</h3>
+            <ul>
+              <li>The filename hash includes <strong>path + modification time + target size</strong>, so editing an image automatically produces a fresh thumbnail and stale ones are never shown.</li>
+              <li>Because preview PNGs are sized to the pane, <strong>resizing the terminal can create a second, differently-sized PNG</strong> for the same image. Grid thumbnails are always 280×160, so there is only one per image.</li>
+              <li>Thumbnails <strong>persist across restarts</strong> in <code>~/.cache/fyzenor/previews/</code>; a second Fyzenor run starts warm.</li>
+              <li>PNGs that already fit the preview box are sent as-is, so small icons never get a cache entry.</li>
+            </ul>
+
+            <h2>Look-Ahead Prefetch (Why Scrolling Feels Instant)</h2>
+            <p>
+              After drawing the current preview, Fyzenor queues thumbnails for up to{" "}
+              <strong>three media files on each side of the cursor</strong> as low-priority jobs.
+              Explicit preview requests always preempt prefetching, and prefetched results only fill
+              the session cache — they never disturb the visible preview.
+            </p>
+            <p>
+              Crucially, look-ahead is re-armed from <strong>both</strong> the explicit request path
+              (<code>startAsyncPreview()</code>) <strong>and</strong> the cache-hit path in{" "}
+              <code>drawPreview()</code>. Without the second hook, prefetching would stall as soon as
+              you landed on an image that was already cached, because no new request would be issued.
+            </p>
+
+            <h2>Parallel Grid Workers</h2>
+            <p>
+              Grid thumbnails are produced by a pool of <strong>3 worker threads</strong>. A single
+              ffmpeg invocation per image emits <strong>both</strong> outputs at once — the 280×160
+              RGBA PNG and the 14×8 ANSI fallback — using a <code>filter_complex</code> split, so the
+              fallback never costs an extra decode.
+            </p>
+
+            <h2>Subprocess Tuning &amp; Input Safety</h2>
+            <div className="card-grid">
+              <div className="card-premium">
+                <div style={{ color: "var(--accent-green)", fontWeight: 800, fontSize: "1.2rem", marginBottom: "0.5rem" }}>
+                  Faster Thumbnail Generation
+                </div>
+                <p>
+                  ffmpeg runs with <code>-threads 1</code> (thread-pool spin-up otherwise dominates
+                  tiny jobs) and <code>-c:v png -compression_level 1</code> (slightly larger files,
+                  much faster encoding). Video posters use <code>-skip_frame nokey</code> with a fast
+                  seek. Dimensions come from Fyzenor's own PNG/JPEG/GIF/BMP/WEBP header parser, so{" "}
+                  <strong>no ffprobe process is spawned per image</strong>.
+                </p>
+              </div>
+              <div className="card-premium">
+                <div style={{ color: "var(--accent-orange)", fontWeight: 800, fontSize: "1.2rem", marginBottom: "0.5rem" }}>
+                  No Stolen Keystrokes
+                </div>
+                <p>
+                  Background tools inherit the terminal by default, and{" "}
+                  <strong>ffmpeg reads stdin</strong> for interactive commands — which can swallow
+                  bytes in the middle of an escape sequence while you scroll. Every preview command
+                  now runs with <code>-nostdin</code> and/or <code>&lt; /dev/null</code>, so
+                  subprocesses can never eat your input.
+                </p>
+              </div>
+            </div>
+
+            <h2>Rendering Without Flicker</h2>
+            <p>
+              Finished thumbnails are base64-encoded and sent through the Kitty Graphics Protocol in{" "}
+              <code>2048</code>-character chunks with <code>q=2</code> (responses suppressed), wrapped
+              in <strong>DEC Mode 2026 synchronized updates</strong> so the terminal never shows a
+              partially-drawn frame. On terminals without Kitty support, the same thumbnail is drawn
+              as 24-bit TrueColor <code>▀</code> half-blocks instead.
+            </p>
           </div>
         )}
 

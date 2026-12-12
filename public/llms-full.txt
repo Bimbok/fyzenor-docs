@@ -156,6 +156,14 @@ Shell init lines:
   - Shows highlighted item name, single Nerd Font scroll-more chevron (`󰅀`), `[index of total]` counter, smart type label (`PNG Image`, `Android Package`, `PyTorch Model / Checkpoint`, `Directory`, etc.), pixel resolution & aspect ratio (`16:9`, `4:3`, `1:1`) or bounded `dirItemCountCache` item count, human-readable size, modified timestamp, POSIX permissions, and symlink target.
 - Expanded Nerd Font v3 Icons: Native icons for Android (`.apk`, `.apks`, `.apkm`, `.xapk`, `.aab`), Hyprland (`hypr*.conf`, `.hl`, `hypr/`), Discord (`discord/`, `Vencord/`), PyTorch & ML weights (`.pt`, `.pth`, `.pt2`, `.safetensors`, `.onnx`, `.gguf`), OS bundles (`.deb`, `.rpm`, `.AppImage`, `.dmg`, `.iso`, `.wasm`), and more.
 
+### Preview Pipeline, Caching & Prefetch
+- Stages: RAM cache → direct send for already-fitting PNGs (no ffmpeg, no cache file) → disk thumbnail → single ffmpeg run → base64 + 2048-char Kitty chunks (`q=2`) or TrueColor `▀` half-blocks.
+- Disk caches under `~/.cache/fyzenor/previews/`: `<hash>.png` (variable, fits the preview pane), `<hash>_grid.png` (fixed 280×160 RGBA letterbox), `<hash>.gthumb` (14×8 pixels as 4 ANSI text lines for non-Kitty terminals). Hash = path + mtime + target size, so edits invalidate and terminal resizes can add a second preview size.
+- RAM caches: 100 preview images (LRU) and 1000 grid thumbnails (oldest-first eviction). No disk writes inside trash or the cache folder itself.
+- Look-ahead prefetch: up to 3 media files on each side of the cursor, re-armed from both `startAsyncPreview()` and the `drawPreview()` cache-hit path; explicit requests preempt prefetch and prefetched results never alter the visible preview.
+- Grid thumbnails: 3 worker threads; one ffmpeg `filter_complex` pass emits both the 280×160 PNG and the ANSI fallback.
+- Performance/safety: `-threads 1`, `-compression_level 1`, `-skip_frame nokey` for videos, dimensions via the built-in header parser (no ffprobe), and `-nostdin` / `< /dev/null` on preview subprocesses so background tools cannot steal queued keystrokes.
+
 ---
 
 ## 6. Neovim Plugin (`fyzenor.nvim`)
