@@ -60,7 +60,7 @@ export const Showcase: React.FC<ShowcaseProps> = ({
 
   // Terminal simulator state inside showcase
   const [showcaseTermLines, setShowcaseTermLines] = useState<string[]>([
-    "Fyzenor v4.4.2 (x86_64-linux)",
+    "Fyzenor v4.5.0 (x86_64-linux)",
     'Type "help" or click one of the preset commands below.',
   ]);
 
@@ -156,13 +156,13 @@ export const Showcase: React.FC<ShowcaseProps> = ({
   const handleShowcaseCommand = (cmd: string) => {
     let output: string[] = [];
     if (cmd === "fyzenor --version") {
-      output = ["$ fyzenor --version", "Fyzenor version 4.4.2 (built with C++17, DEC 2026 sync)"];
+      output = ["$ fyzenor --version", "Fyzenor version 4.5.0 (built with C++17, DEC 2026 sync)"];
     } else if (cmd === "install") {
       output = [
         "$ curl -fsSL https://raw.githubusercontent.com/Bimbok/fyzenor/main/install.sh | bash",
         "[*] Detecting platform... Linux x86_64",
         "[*] Packages verified: cmake, ncursesw, ffmpeg, bat, ripgrep",
-        "[*] Compiling fyzenor_core & fyzenor v4.4.2...",
+        "[*] Compiling fyzenor_core & fyzenor v4.5.0...",
         "[100%] Built target fyzenor",
         "[*] Running unit tests (ctest)... 1/1 passed",
         "[OK] Installation complete! Binary installed to ~/.local/bin/fyzenor",
@@ -174,7 +174,7 @@ export const Showcase: React.FC<ShowcaseProps> = ({
         "Total scanned: 12.4 GB across 42,108 files. Press 'U' to return.",
       ];
     } else if (cmd === "clear") {
-      setShowcaseTermLines(["Fyzenor v4.4.2 (x86_64-linux)", ""]);
+      setShowcaseTermLines(["Fyzenor v4.5.0 (x86_64-linux)", ""]);
       return;
     } else {
       output = ["$ " + cmd, "Command acknowledged in simulation."];
@@ -193,7 +193,7 @@ export const Showcase: React.FC<ShowcaseProps> = ({
             className="brand-logo-img"
           />
           <span className="brand-title">Fyzenor</span>
-          <span className="brand-version-pill">v4.4.2</span>
+          <span className="brand-version-pill">v4.5.0</span>
         </div>
 
         {/* Desktop Links */}
@@ -351,7 +351,7 @@ export const Showcase: React.FC<ShowcaseProps> = ({
         <div className="editorial-hero-content">
           <div className="editorial-hero-badge">
             <span className="dot-pulse"></span>
-            <span>Version 4.4.2 Stable Release</span>
+            <span>Version 4.5.0 Stable Release</span>
           </div>
 
           <h1 className="editorial-hero-title">
@@ -382,7 +382,7 @@ export const Showcase: React.FC<ShowcaseProps> = ({
               ) : (
                 <>
                   <Terminal size={16} />
-                  <span>Install v4.4.2</span>
+                  <span>Install v4.5.0</span>
                 </>
               )}
             </button>
@@ -985,7 +985,7 @@ end)`}
                 <div className="lua-test-bar">
                   <button
                     className="lua-run-btn"
-                    onClick={() => alert("Simulation: fyzenor.get_version() => '4.4.2'")}
+                    onClick={() => alert("Simulation: fyzenor.get_version() => '4.5.0'")}
                   >
                     Run fyzenor.get_version()
                   </button>
@@ -1088,7 +1088,7 @@ end)`}
           >
             <div className="card-top-row">
               <span className="card-index">01</span>
-              <span className="card-pill">v4.4.2 STABLE</span>
+              <span className="card-pill">v4.5.0 STABLE</span>
             </div>
             <h3 className="card-title">Native Neovim Integration</h3>
             <p className="card-desc">

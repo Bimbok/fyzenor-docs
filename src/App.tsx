@@ -59,9 +59,9 @@ const chapters: {
   label: string;
   count: number;
 }[] = [
-  { id: "all", label: "All Topics", count: 22 },
+  { id: "all", label: "All Topics", count: 23 },
   { id: "v4.4", label: "v4.4.2", count: 8 },
-  { id: "essentials", label: "Essentials", count: 7 },
+  { id: "essentials", label: "Essentials", count: 8 },
   { id: "engine", label: "Engine", count: 5 },
   { id: "reference", label: "Reference", count: 2 },
 ];
@@ -112,6 +112,7 @@ const sections: DocSection[] = [
     chapterNum: "01",
     chapterTitle: "CORE ESSENTIALS",
     description: "Reverse and replay renames, bulk renames, moves, and pastes with a bounded, data-safe operation history (u / R).",
+    badge: "v4.5.0",
   },
   {
     id: "frecency",
@@ -121,6 +122,17 @@ const sections: DocSection[] = [
     chapterNum: "01",
     chapterTitle: "CORE ESSENTIALS",
     description: "Zoxide-style ranked directory jumping (Z) that shares your shell's zoxide database, with a dependency-free local fallback.",
+    badge: "v4.5.0",
+  },
+  {
+    id: "gitstatus",
+    title: "Git Status in Browser",
+    icon: <GitBranch size={17} />,
+    chapter: "essentials",
+    chapterNum: "01",
+    chapterTitle: "CORE ESSENTIALS",
+    description: "Per-file git badges (M, +, ?, !) with directory aggregation and the current branch with ahead/behind counts, all computed asynchronously.",
+    badge: "v4.5.0",
   },
   {
     id: "dragdrop",
@@ -250,6 +262,7 @@ const sections: DocSection[] = [
     chapterNum: "03",
     chapterTitle: "ENGINE & ARCHITECTURE",
     description: "How thumbnails are generated, cached at two resolutions, prefetched ahead of the cursor, and rendered without flicker.",
+    badge: "v4.5.0",
   },
   {
     id: "theming",
@@ -317,7 +330,7 @@ export default function App() {
   // Terminal Simulator State
   const [termInput, setTermInput] = useState<string>("");
   const [termLines, setTermLines] = useState<string[]>([
-    "Fyzenor Terminal Simulator v4.4.2",
+    "Fyzenor Terminal Simulator v4.5.0",
     'Type "help" or click one of the preset commands below to test.',
     "",
   ]);
@@ -1032,7 +1045,7 @@ export default function App() {
   const handlePresetCommand = (cmd: string) => {
     let output: string[] = [];
     if (cmd === "fyzenor --version") {
-      output = ["$", "fyzenor --version", "Fyzenor version 4.4.2"];
+      output = ["$", "fyzenor --version", "Fyzenor version 4.5.0"];
     } else if (cmd === "fyzenor --help") {
       output = [
         "$",
@@ -1056,7 +1069,7 @@ export default function App() {
         '[OK] Installation completed successfully! Run "fyzenor" to start.',
       ];
     } else if (cmd === "clear") {
-      setTermLines(["Fyzenor Terminal Simulator v4.4.2", ""]);
+      setTermLines(["Fyzenor Terminal Simulator v4.5.0", ""]);
       return;
     } else if (cmd === "help") {
       output = [
@@ -1343,7 +1356,7 @@ export default function App() {
                 <div className="zen-sidebar-footer">
                   <div className="zen-footer-version">
                     <span className="zen-status-dot" />
-                    <span>v4.4.2 Stable • C++17</span>
+                    <span>v4.5.0 Stable • C++17</span>
                   </div>
                   <a
                     href="https://github.com/Bimbok/fyzenor"
@@ -1414,6 +1427,9 @@ export default function App() {
             <div className="alert-info-box">
               <Info size={20} style={{ flexShrink: 0 }} />
               <div>
+                <strong>v4.5.0 Release Highlights:</strong> Non-destructive undo/redo for file operations (<code>u</code>/<code>R</code>), zoxide-style frecency directory jumping (<code>Z</code>) with a dependency-free local fallback, a much faster thumbnail pipeline (look-ahead prefetch, 3 grid workers, no ffprobe, stdin-safe subprocesses), and live git status badges with the current branch (<code>git_status</code>).
+                <br />
+                <br />
                 <strong>v4.4.2 Release Highlights:</strong> Features the refined 2D Grid View with unified rounded cards and compact Media &amp; File Details Inspector (<code>cardW = 20</code>, zero-dep PNG/JPEG/GIF/BMP/WEBP dimension parsing), responsive small-window breakpoints &amp; live-resizing Keybindings Help (<code>?</code>), expanded Nerd Font v3 icons (APK/packages, Hyprland, Discord, PyTorch/ML weights), native Neovim integration (<code>fyzenor.nvim</code> + <code>cord.nvim</code> guide), interactive shell auto-cd wrappers via <code>--shell-init</code> (with <kbd>Q</kbd> quit-without-cd), visual disk usage (<code>U</code>), centered dynamic modals (<code>n</code>/<code>r</code>), and DEC 2026 synchronized rendering.
               </div>
             </div>
@@ -2411,7 +2427,7 @@ pkg install clang cmake ndk-sysroot ncurses-utils ffmpeg zip bat ripgrep`}</pre>
             <h3>Smart One-Liner Installer</h3>
             <div className="code-container">
               <div className="code-header">
-                <span>Install Stable Release (v4.4.2 - Default)</span>
+                <span>Install Stable Release (v4.5.0 - Default)</span>
                 <button
                   className="copy-btn"
                   onClick={() =>
@@ -3708,6 +3724,105 @@ sudo dnf install dragon`}
           </div>
         )}
 
+        {activeTab === "gitstatus" && (
+          <div className="animate-fade-in">
+            <h2>Git Status, Right in the File Browser <span className="badge badge-green">v4.5.0</span></h2>
+            <p>
+              You no longer need to run <code>git status</code> to know what is dirty. Fyzenor shows
+              the state of every entry in the current directory, plus the branch you are on, while
+              you browse. Everything is computed in the background, so scrolling never waits on git.
+            </p>
+
+            <h2>Badges &amp; Colors</h2>
+            <div className="code-container">
+              <div className="code-header"><span>inside a repository</span></div>
+              <pre className="code-block">{`│┃   src M                      2026-12-12 10:30 │
+│    untracked.txt ?            2026-12-12 10:30 │
+│    b.cpp +                    2026-12-12 10:30 │
+│    c.cpp                      2026-12-12 10:30 │
+
+ Fyzenor   main ↑2 ↓1  /home/you/project`}</pre>
+            </div>
+            <div className="table-container">
+              <table className="doc-table">
+                <thead>
+                  <tr><th>Badge</th><th>Meaning</th><th>Color</th></tr>
+                </thead>
+                <tbody>
+                  <tr><td><code>M</code></td><td>Modified in the worktree (unstaged changes)</td><td>Yellow</td></tr>
+                  <tr><td><code>+</code></td><td>Staged in the index</td><td>Green</td></tr>
+                  <tr><td><code>?</code></td><td>Untracked file</td><td>Cyan</td></tr>
+                  <tr><td><code>!</code></td><td>Merge conflict</td><td>Red</td></tr>
+                </tbody>
+              </table>
+            </div>
+            <ul>
+              <li><strong>Directories aggregate their contents</strong>, so <code>src M</code> tells you something inside <code>src/</code> changed without opening it.</li>
+              <li>Clean files show <strong>no badge</strong>, and ignored paths (<code>!!</code>) are skipped, keeping the listing quiet.</li>
+              <li>The status bar shows the branch, with <code>↑n</code>/<code>↓n</code> when you are ahead of or behind upstream. Detached HEAD and brand-new repositories (<code>No commits yet on …</code>) are handled too.</li>
+              <li>Outside a git repository nothing is displayed.</li>
+            </ul>
+
+            <h2>Always Fresh, Never Blocking</h2>
+            <div className="card-grid">
+              <div className="card-premium">
+                <div style={{ color: "var(--accent-green)", fontWeight: 800, fontSize: "1.2rem", marginBottom: "0.5rem" }}>
+                  Dedicated Worker Thread
+                </div>
+                <p>
+                  Each directory change (and every <code>reloadAll()</code> triggered by inotify or a
+                  file operation) queues one git query on a background thread. Results arrive as
+                  immutable snapshots, and stale replies for directories you have already left are
+                  discarded by job id.
+                </p>
+              </div>
+              <div className="card-premium">
+                <div style={{ color: "var(--accent-cyan)", fontWeight: 800, fontSize: "1.2rem", marginBottom: "0.5rem" }}>
+                  Correct in Subdirectories
+                </div>
+                <p>
+                  Porcelain paths are always repository-root relative, so Fyzenor resolves{" "}
+                  <code>git rev-parse --show-toplevel</code> and reduces them to directory-local
+                  entries. The status pathspec is scoped to the displayed directory, which keeps even
+                  very large repositories cheap.
+                </p>
+              </div>
+            </div>
+
+            <h2>Configuration</h2>
+            <div className="code-container">
+              <div className="code-header"><span>~/.config/fyzenor/config.toml</span></div>
+              <pre className="code-block">{`[general]
+# Show per-file git status badges (M modified, + staged, ? untracked, ! conflict)
+# and the current branch with ahead/behind counts in the status bar.
+git_status = true`}</pre>
+            </div>
+            <p>
+              Set <code>git_status = false</code> to disable both the badges and the branch segment.
+            </p>
+
+            <h2>Selection Bar Stays Intact</h2>
+            <p>
+              Badges are drawn by saving and restoring the row's exact ncurses attributes and by
+              allocating a color pair that reuses the row's own background. That keeps the
+              selection/hover highlight continuous across the icon, filename, badge, gap, and date
+              columns instead of breaking it at the badge.
+            </p>
+
+            <h2>Internals</h2>
+            <p>
+              <code>src/git_status.h</code> / <code>src/git_status.cpp</code> contain a pure parser
+              for <code>git status --porcelain=v1 --branch</code> output: branch and ahead/behind
+              extraction, staged/modified/untracked/conflict states, rename targets, quoted paths
+              with spaces and escapes, and directory aggregation. The worker lives in{" "}
+              <code>processGitStatusWorker()</code> (<code>fm_workers.cpp</code>), badges in{" "}
+              <code>drawPane()</code>, and the branch segment in the bottom status bar. Parser tests
+              cover detached HEAD, fresh repositories, conflicts, subdirectory prefix stripping, and
+              badge colors (<code>tests/unit_tests.cpp</code>).
+            </p>
+          </div>
+        )}
+
         {activeTab === "git" && (
           <div className="animate-fade-in">
             <h2>Native Git &amp; Lazygit Integration</h2>
@@ -3901,7 +4016,7 @@ brew install lazygit`}
 
             <div className="terminal-simulator" style={{ margin: "1.5rem 0", padding: "1.5rem", borderRadius: "12px", background: "var(--bg-card)", border: "1px solid var(--border-color)", fontFamily: "var(--font-mono)" }}>
               <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: "1rem", borderBottom: "1px solid var(--border-color)", paddingBottom: "0.5rem" }}>
-                <span style={{ color: "var(--accent-green)", fontWeight: 700 }}>Fyzenor v4.4.2 — ~/Pictures/Wallpapers</span>
+                <span style={{ color: "var(--accent-green)", fontWeight: 700 }}>Fyzenor v4.5.0 — ~/Pictures/Wallpapers</span>
                 <span style={{ color: "var(--accent-green)", padding: "2px 8px", fontSize: "0.8rem", fontWeight: 700 }}>󰕰 Grid: V</span>
               </div>
 
@@ -4769,7 +4884,7 @@ git clone https://github.com/Bimbok/fyzenor-plugins.git ~/.config/fyzenor/plugin
                   <tr>
                     <td><code>fyzenor.get_version()</code></td>
                     <td><code>string</code></td>
-                    <td>Returns the current Fyzenor engine version (e.g. <code>"4.4.2"</code>).</td>
+                    <td>Returns the current Fyzenor engine version (e.g. <code>"4.5.0"</code>).</td>
                   </tr>
                 </tbody>
               </table>

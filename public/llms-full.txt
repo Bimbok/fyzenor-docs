@@ -1,6 +1,6 @@
-# Fyzenor v4.4.2 — Complete Technical Reference (llms-full.txt)
+# Fyzenor v4.5.0 — Complete Technical Reference (llms-full.txt)
 
-> Exhaustive documentation reference for Fyzenor v4.4.2, a fast, modular C++17 terminal file manager (`ncursesw`) with synchronized Kitty Graphics previews, 2D Grid Media & File Details Inspector, embedded Lua 5.4/5.5 scripting, native Neovim integration (`fyzenor.nvim`), shell auto-cd wrappers (`--shell-init`), visual disk usage analysis (`U`), non-blocking task queues (`w`), Freedesktop.org multi-partition trash, undo/redo for file operations (`u`/`R`), and zoxide-style frecency directory jumping (`Z`).
+> Exhaustive documentation reference for Fyzenor v4.5.0, a fast, modular C++17 terminal file manager (`ncursesw`) with synchronized Kitty Graphics previews, 2D Grid Media & File Details Inspector, embedded Lua 5.4/5.5 scripting, native Neovim integration (`fyzenor.nvim`), shell auto-cd wrappers (`--shell-init`), visual disk usage analysis (`U`), non-blocking task queues (`w`), Freedesktop.org multi-partition trash, undo/redo for file operations (`u`/`R`), and zoxide-style frecency directory jumping (`Z`).
 
 - Documentation Website: https://fyzenor.vercel.app/
 - Concise LLM Index: https://fyzenor.vercel.app/llms.txt
@@ -42,7 +42,7 @@ Fyzenor bridges raw CLI efficiency and modern desktop visual feedback while keep
 ```bash
 curl -fsSL https://raw.githubusercontent.com/Bimbok/fyzenor/main/install.sh | bash
 ```
-- Flags: `--stable` (default `main`, v4.4.2), `--beta`, `--uninstall`
+- Flags: `--stable` (default `main`, v4.5.0), `--beta`, `--uninstall`
 - Detects Lua 5.4 / 5.5, compiles via CMake, runs `ctest` unit tests, installs `fyzenor` + `fm` symlink, registers desktop entry & `fyzenor.png` icon, and generates starter configs under `~/.config/fyzenor/`.
 
 ### Manual CMake Build & Test
@@ -242,7 +242,7 @@ Drop scripts into `~/.config/fyzenor/plugins/<name>/init.lua`. Official plugins 
 - `fyzenor.set_status(msg, color)`: Update bottom status bar message
 - `fyzenor.get_current_directory()`: Return active tab directory path
 - `fyzenor.get_selected_path()`: Return highlighted item path
-- `fyzenor.get_version()`: Return `"4.4.2"`
+- `fyzenor.get_version()`: Return `"4.5.0"`
 
 ---
 
@@ -255,6 +255,7 @@ Drop scripts into `~/.config/fyzenor/plugins/<name>/init.lua`. Official plugins 
   - `show_hidden = false`
   - `sort_mode = "name"` (`"name"`, `"size"`, `"date"`)
   - `frecency = true` (track visited directories for the `Z` jump overlay; zoxide backend with local fallback)
+  - `git_status = true` (per-file git badges and branch in the status bar)
   - `mouse_support = true`
   - `auto_cd = true`
 - `[layout]`: `parent_width`, `current_width`, `hide_preview`, `hide_parent`
@@ -302,7 +303,17 @@ o = 'xdg-open "$f" &'
 
 ---
 
-## 12. Modular C++17 Source Layout (`fyzenor_core`)
+## 12. Git Status Integration (v4.5.0)
+
+- Badges: `M` modified (yellow), `+` staged (green), `?` untracked (cyan), `!` conflict (red); directories aggregate changes beneath them; clean and ignored entries show nothing.
+- Status bar: current branch with `↑n`/`↓n` ahead-behind counts; detached HEAD and `No commits yet on …` handled; nothing shown outside a repository.
+- Implementation: `src/git_status.{h,cpp}` pure parser for `git status --porcelain=v1 --branch`, plus `processGitStatusWorker()` producing immutable snapshots keyed by job id. The worker resolves `git rev-parse --show-toplevel` and strips the repo prefix so subdirectory views are correct; the status pathspec is scoped to the displayed directory.
+- Rendering: badges save/restore row attributes (`wattr_get`/`wattr_set`) and reuse the row background, keeping the selection bar continuous.
+- Config: `git_status = true` in `[general]` disables badges and branch when set to `false`.
+
+---
+
+## 13. Modular C++17 Source Layout (`fyzenor_core`)
 
 ```text
 fyzenor/
@@ -319,6 +330,7 @@ fyzenor/
 │   ├── plugin_manager.*     # Embedded Lua 5.4 / 5.5 plugin runtime
 │   ├── undo_history.*       # Undo/redo operation history (u / R)
 │   ├── frecency.*           # Frecency store: zoxide CLI + local fallback (Z)
+│   ├── git_status.*         # Async git status parser and worker (badges, branch)
 │   ├── file_entry.*         # Entry metadata model
 │   └── utils.*              # Color engine, config/theme loaders, --shell-init emitters
 └── tests/
@@ -327,9 +339,9 @@ fyzenor/
 
 ---
 
-## 13. Troubleshooting FAQ
+## 14. Troubleshooting FAQ
 
 - `fatal error: filesystem: No such file or directory`: Upgrade to GCC 8+ / Clang 7+, or link `-lstdc++fs` on legacy toolchains.
 - Garbled icons or mojibake: Ensure a UTF-8 locale (`LANG=en_US.UTF-8`) and configure a Nerd Font in your terminal emulator.
 - Color loss inside `tmux` or Neovim `:terminal`: Fyzenor applies `hexTo256` RGB distance matching automatically; ensure `TERM` is `xterm-256color` or `tmux-256color`.
-- Verify installation & binary version: Run `fyzenor --version` (outputs `Fyzenor version 4.4.2`).
+- Verify installation & binary version: Run `fyzenor --version` (outputs `Fyzenor version 4.5.0`).
