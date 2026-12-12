@@ -124,7 +124,9 @@ Shell init lines:
 - `r`: Rename highlighted item / bulk-rename / restore inside Trash Manager
 - `d` / `D`: Move to Freedesktop Trash / Permanent delete
 - `u` / `R`: Undo / Redo last file operation (single & bulk rename, cut+paste move, copy paste). Copy undo trashes the duplicate; overwrite-pastes are excluded. With an empty history, `u` falls back to restoring the last trash action. `U` remains Visual Disk Usage.
-- `z` / `e`: Zip selected items / Extract archive (or empty trash bins inside Trash Manager)
+- `z`: Zip selected items
+- `l` on an archive: Enter it as a read-only directory (`h` ascends/exits)
+- `e` / `E`: Extract archive member or selection / whole archive (or empty trash bins inside Trash Manager)
 - `c`: Copy highlighted absolute path to clipboard
 - `I`: Interactive visual 3x3 Permissions (`chmod`) & Ownership (`chown`) editor
 - `i`: File metadata details overlay
@@ -313,7 +315,17 @@ o = 'xdg-open "$f" &'
 
 ---
 
-## 13. Modular C++17 Source Layout (`fyzenor_core`)
+## 13. Read-Only Archive Browsing
+
+- `l` on a supported archive enters it as a virtual directory; `h` ascends or exits; the status bar shows `archive.zip::/prefix`. Nested directories are synthesized from member paths.
+- Member previews stream through the async preview worker via `overrideCmd` (`bsdtar -xOf`, `unzip -p`, `7z x -so`, `tar -xOf`), capped at 300 lines; virtual `archive::member` paths skip the on-disk existence check.
+- `e` extracts the highlighted member or the multi-selection; `E` extracts the whole archive into the directory you entered from, as a background task. Mutating operations are blocked in archive view.
+- Zip-slip protection: absolute paths, `..` components, drive/UNC paths, and backslash traversal are rejected; nothing runs if all requested members are unsafe. Directory members are extracted as both `dir/` and `dir/*`.
+- Implementation: `src/archive_browser.{h,cpp}` (listing/parsing/prefix/safety) plus `isArchiveMode` state (`archiveFile`, `archivePrefix`, `archiveRealDir`). Tests cover parsing, prefixes, traversal, and command building.
+
+---
+
+## 14. Modular C++17 Source Layout (`fyzenor_core`)
 
 ```text
 fyzenor/
@@ -331,6 +343,7 @@ fyzenor/
 │   ├── undo_history.*       # Undo/redo operation history (u / R)
 │   ├── frecency.*           # Frecency store: zoxide CLI + local fallback (Z)
 │   ├── git_status.*         # Async git status parser and worker (badges, branch)
+│   ├── archive_browser.*    # Read-only archive listing, navigation, extraction safety
 │   ├── file_entry.*         # Entry metadata model
 │   └── utils.*              # Color engine, config/theme loaders, --shell-init emitters
 └── tests/
@@ -339,7 +352,7 @@ fyzenor/
 
 ---
 
-## 14. Troubleshooting FAQ
+## 15. Troubleshooting FAQ
 
 - `fatal error: filesystem: No such file or directory`: Upgrade to GCC 8+ / Clang 7+, or link `-lstdc++fs` on legacy toolchains.
 - Garbled icons or mojibake: Ensure a UTF-8 locale (`LANG=en_US.UTF-8`) and configure a Nerd Font in your terminal emulator.

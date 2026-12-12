@@ -59,9 +59,9 @@ const chapters: {
   label: string;
   count: number;
 }[] = [
-  { id: "all", label: "All Topics", count: 23 },
+  { id: "all", label: "All Topics", count: 24 },
   { id: "v4.4", label: "v4.4.2", count: 8 },
-  { id: "essentials", label: "Essentials", count: 8 },
+  { id: "essentials", label: "Essentials", count: 9 },
   { id: "engine", label: "Engine", count: 5 },
   { id: "reference", label: "Reference", count: 2 },
 ];
@@ -133,6 +133,15 @@ const sections: DocSection[] = [
     chapterTitle: "CORE ESSENTIALS",
     description: "Per-file git badges (M, +, ?, !) with directory aggregation and the current branch with ahead/behind counts, all computed asynchronously.",
     badge: "v4.5.0",
+  },
+  {
+    id: "archives",
+    title: "Archive Browsing",
+    icon: <FolderOpen size={17} />,
+    chapter: "essentials",
+    chapterNum: "01",
+    chapterTitle: "CORE ESSENTIALS",
+    description: "Enter zip/tar/7z/rar archives like directories: navigate nested folders, stream member previews, and extract one file or everything with traversal protection.",
   },
   {
     id: "dragdrop",
@@ -410,8 +419,8 @@ export default function App() {
       category: "Navigation",
     },
     l: {
-      title: "Open / Enter Directory",
-      desc: "Opens the selected file in your terminal-based editor (or default viewer) / enters highlighted folder.",
+      title: "Open / Enter Directory / Enter Archive",
+      desc: "Opens the selected file in your terminal-based editor (or default viewer) / enters highlighted folder / enters a supported archive as a read-only directory.",
       category: "Navigation",
     },
     g: {
@@ -525,8 +534,13 @@ export default function App() {
       category: "File Operations",
     },
     e: {
-      title: "Extract / Empty Trash",
-      desc: "Extracts highlighted archive. If inside the Trash Manager, empties all partition trash bins.",
+      title: "Extract Member / Empty Trash",
+      desc: "Extracts the highlighted archive member (inside archive view) or the highlighted archive. If inside the Trash Manager, empties all partition trash bins.",
+      category: "File Operations",
+    },
+    E: {
+      title: "Extract Entire Archive",
+      desc: "Inside archive view, extracts the whole archive into the directory you entered from, as a background task with traversal protection.",
       category: "File Operations",
     },
     c: {
@@ -3004,6 +3018,12 @@ ctest --test-dir build --output-on-failure
                     R
                   </div>
                   <div
+                    className={`key-cap ${selectedKey === "E" ? "active" : ""}`}
+                    onClick={() => setSelectedKey("E")}
+                  >
+                    E
+                  </div>
+                  <div
                     className={`key-cap ${selectedKey === "Z" ? "active" : ""}`}
                     onClick={() => setSelectedKey("Z")}
                   >
@@ -3567,6 +3587,92 @@ R  → redo                                  Redone: Copy 1 item (copied again)`
               fallback when the stack is empty. Regression tests cover rename round-trips, swap
               cycles, cross-directory moves, copy-trash semantics, directory trees with symlinks,
               and stack rules (<code>tests/unit_tests.cpp</code>, run via <code>ctest</code>).
+            </p>
+          </div>
+        )}
+
+        {activeTab === "archives" && (
+          <div className="animate-fade-in">
+            <h2>Browse Archives Like Directories</h2>
+            <p>
+              Previously, selecting an archive only dumped a flat list of names into the preview pane.
+              Now pressing <kbd>l</kbd> on an archive <strong>enters it</strong>: the current pane
+              becomes a read-only directory view of everything inside, so you can find one file in a
+              large archive without extracting it first.
+            </p>
+            <div className="code-container">
+              <div className="code-header"><span>demo.zip as a directory</span></div>
+              <pre className="code-block">{`l on demo.zip        →  docs/   src/   ROOT.txt
+l on docs/           →  guides/   readme.txt
+l on guides/         →  setup.md
+h                    →  back to docs/
+h again              →  back to demo.zip contents
+h at archive root    →  back to the real filesystem
+
+status bar:  Fyzenor  demo.zip::/docs/guides`}</pre>
+            </div>
+
+            <h2>Keys Inside an Archive</h2>
+            <div className="table-container">
+              <table className="doc-table">
+                <thead>
+                  <tr><th>Key</th><th>Action</th></tr>
+                </thead>
+                <tbody>
+                  <tr><td><kbd>l</kbd> / <kbd>Enter</kbd></td><td>Descend into a folder inside the archive (files are preview-only).</td></tr>
+                  <tr><td><kbd>h</kbd> / <kbd>Backspace</kbd></td><td>Go up one level; at the archive root, leave the archive.</td></tr>
+                  <tr><td><kbd>e</kbd></td><td>Extract the highlighted member, or all multi-selected members, into the directory you came from.</td></tr>
+                  <tr><td><kbd>E</kbd></td><td>Extract the <strong>entire</strong> archive into that directory as a background task.</td></tr>
+                  <tr><td><kbd>Space</kbd> / <kbd>v</kbd></td><td>Multi-select members for batch extraction.</td></tr>
+                  <tr><td><kbd>r</kbd>, <kbd>d</kbd>, <kbd>p</kbd>, <kbd>n</kbd>, <kbd>z</kbd></td><td>Blocked — archive view is <strong>read-only</strong> and tells you so.</td></tr>
+                </tbody>
+              </table>
+            </div>
+
+            <h2>Member Previews</h2>
+            <p>
+              Highlighting a file streams it <strong>directly out of the archive</strong> into the
+              normal text preview (<code>bsdtar -xOf</code>, <code>unzip -p</code>, <code>7z x -so</code>,
+              or <code>tar -xOf</code>) using the existing async preview worker. Nothing is written to
+              disk just to look at a member, and previews are capped at 300 lines. Directories show a
+              small info panel instead.
+            </p>
+
+            <h2>Extraction &amp; Safety</h2>
+            <ul>
+              <li><strong>Destination:</strong> the real directory you were in when you entered the archive. Extraction runs in the background and appears in the task queue (<code>w</code>).</li>
+              <li><strong>Zip-slip protection:</strong> absolute paths, <code>..</code> components, Windows drive/UNC paths, and backslash traversal are all rejected before anything is written. If every requested member is unsafe, nothing runs.</li>
+              <li><strong>Directory members</strong> are extracted both as the entry itself and as <code>dir/*</code>, so nested contents always come along.</li>
+              <li><strong>Confirmation</strong> is asked before any extraction, and tool choice is automatic: <code>bsdtar</code> → <code>unzip</code> → <code>7z</code> → <code>tar</code>.</li>
+            </ul>
+
+            <h2>Supported Formats</h2>
+            <p>
+              <code>.zip</code>, <code>.tar</code>, <code>.tar.gz</code>, <code>.tgz</code>,{" "}
+              <code>.tar.xz</code>, <code>.tar.bz2</code>, <code>.tar.zst</code>, <code>.7z</code>,{" "}
+              <code>.rar</code>, plus zip-based packages (<code>.jar</code>, <code>.war</code>,{" "}
+              <code>.apk</code>, <code>.apks</code>, <code>.apkm</code>, <code>.xapk</code>,{" "}
+              <code>.aab</code>). Listing is capped at 8 MB of output to stay responsive on huge
+              archives.
+            </p>
+
+            <h2>Current Limits</h2>
+            <ul>
+              <li>Read-only: no creating, renaming, or deleting members inside an archive.</li>
+              <li>Member previews are text-based; image/video members are not yet rendered inline (extract them first).</li>
+              <li>Nested archives (an archive inside an archive) are not entered.</li>
+            </ul>
+
+            <h2>Internals</h2>
+            <p>
+              <code>src/archive_browser.h</code> / <code>src/archive_browser.cpp</code> handles listing commands, output parsing
+              (path-per-line and <code>7z l -ba</code>), prefix navigation, directory synthesis, and
+              path-safety checks — all unit-testable without a terminal. <code>FileManager</code> keeps
+              an <code>isArchiveMode</code> with <code>archiveFile</code>, <code>archivePrefix</code>,
+              and <code>archiveRealDir</code>, reusing the same virtual-listing pattern as trash and
+              disk-usage modes. Preview jobs carry an <code>overrideCmd</code> so the worker streams a
+              member instead of reading a real file, and virtual paths bypass the on-disk existence
+              check. Tests cover parsing, nested prefixes, traversal rejection, and command building.
             </p>
           </div>
         )}

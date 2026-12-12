@@ -57,7 +57,7 @@ source ~/.cache/fyzenor-init.nu
 ## Core Keybindings Summary
 
 - Navigation: `h`/`j`/`k`/`l` (or Arrows), `g`/`G` (top/bottom), `Ctrl+O`/`Ctrl+P`/`H` (tab history), `Z` (frecency jump overlay), `Tab` (switch pane)
-- Selection & File Ops: `Space`/`v` (toggle select), `a` (select all), `y`/`x`/`p` (copy/cut/paste), `Y` (paste symlink), `n` (unified create — append `/` for folder), `r` (rename/restore), `d`/`D` (trash/permanent delete), `u`/`R` (undo/redo rename, bulk rename, move, paste; `u` falls back to trash restore), `z`/`e` (zip/extract)
+- Selection & File Ops: `Space`/`v` (toggle select), `a` (select all), `y`/`x`/`p` (copy/cut/paste), `Y` (paste symlink), `n` (unified create — append `/` for folder), `r` (rename/restore), `d`/`D` (trash/permanent delete), `u`/`R` (undo/redo rename, bulk rename, move, paste; `u` falls back to trash restore), `z` (zip), `l` on archive (enter read-only view), `e`/`E` (extract member or selection / whole archive)
 - Modes & Overlays: `V` / `Shift+V` (2D Grid & Media Inspector, `cardW = 20`), `F2` (Dual-Pane), `U` (Visual Disk Usage), `w` (Task Manager), `T` (Trash Manager), `m` (Mounts/MTP), `I` (Permissions/Ownership editor), `/` (`ripgrep` search), `f` (fuzzy find), `Ctrl+G` (Lazygit), `?` (help)
 - Quit: `q` (exit cleanly & sync shell/Neovim CWD), `Q` (quit without changing shell or Neovim CWD)
 
@@ -96,6 +96,10 @@ For `vyfor/cord.nvim` Discord Rich Presence (`filetype = "fyzenor"`), configure 
 - Undo/redo: bounded 50-operation in-memory history (`src/undo_history.*`) covering single/bulk rename, cut+paste move, and copy paste. Copy undo trashes the duplicate rather than deleting it; overwrite-pastes are excluded; two-phase renames reverse bulk swaps without clobbering unrelated files; a new operation clears redo.
 - Frecency jump: `Z` opens a type-to-filter overlay ranked by `rank × recency` (×4 <1h, ×2 <1d, ×0.5 <1w, ×0.25 older). Uses the `zoxide` CLI when installed (shared with shell `z`), else a local store at `~/.local/share/fyzenor/frecency` with identical scoring/matching/aging (`src/frecency.*`). Disable with `frecency = false` in `config.toml`.
 
+## Archive Browsing
+
+- `l` enters zip/tar/7z/rar archives as read-only directories with nested navigation (`h` ascends/exits); member previews stream via `bsdtar -xOf`/`unzip -p` without disk writes. `e` extracts the member or selection, `E` the whole archive, into the original directory. Zip-slip/traversal protection on every extraction (`src/archive_browser.*`).
+
 ## Git Status (v4.5.0)
 
 - Badges in the listing: `M` modified, `+` staged, `?` untracked, `!` conflict (directories aggregate). Branch with ahead/behind in the status bar. Async worker (`src/git_status.*` + `processGitStatusWorker`), repo-toplevel aware so subdirectories are correct. Disable with `git_status = false`.
@@ -110,4 +114,4 @@ For `vyfor/cord.nvim` Discord Rich Presence (`filetype = "fyzenor"`), configure 
 
 ## Architecture Overview (`fyzenor_core`)
 
-Modular C++17 static library (`fyzenor_core`) separating `main.cpp`, `file_manager.*`, `fm_render.cpp`, `fm_input.cpp`, `fm_ops.cpp`, `fm_overlays.cpp`, `fm_workers.cpp`, `plugin_manager.*`, `undo_history.*` (undo/redo), `frecency.*` (zoxide/local frecency store), `git_status.*` (async git badges/branch), `file_entry.*`, `utils.*`, and `tests/unit_tests.cpp` (`ctest`). Search subprocesses use POSIX process-group cancellation and atomic `searchRequestID` guards.
+Modular C++17 static library (`fyzenor_core`) separating `main.cpp`, `file_manager.*`, `fm_render.cpp`, `fm_input.cpp`, `fm_ops.cpp`, `fm_overlays.cpp`, `fm_workers.cpp`, `plugin_manager.*`, `undo_history.*` (undo/redo), `frecency.*` (zoxide/local frecency store), `git_status.*` (async git badges/branch), `archive_browser.*` (read-only archive navigation), `file_entry.*`, `utils.*`, and `tests/unit_tests.cpp` (`ctest`). Search subprocesses use POSIX process-group cancellation and atomic `searchRequestID` guards.
