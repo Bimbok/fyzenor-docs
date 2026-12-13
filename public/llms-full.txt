@@ -1,6 +1,6 @@
-# Fyzenor v4.5.0 — Complete Technical Reference (llms-full.txt)
+# Fyzenor v4.6.0 — Complete Technical Reference (llms-full.txt)
 
-> Exhaustive documentation reference for Fyzenor v4.5.0, a fast, modular C++17 terminal file manager (`ncursesw`) with synchronized Kitty Graphics previews, 2D Grid Media & File Details Inspector, embedded Lua 5.4/5.5 scripting, native Neovim integration (`fyzenor.nvim`), shell auto-cd wrappers (`--shell-init`), visual disk usage analysis (`U`), non-blocking task queues (`w`), Freedesktop.org multi-partition trash, undo/redo for file operations (`u`/`R`), and zoxide-style frecency directory jumping (`Z`).
+> Exhaustive documentation reference for Fyzenor v4.6.0, a fast, modular C++17 terminal file manager (`ncursesw`) with synchronized Kitty Graphics previews, 2D Grid Media & File Details Inspector, embedded Lua 5.4/5.5 scripting, native Neovim integration (`fyzenor.nvim`), shell auto-cd wrappers (`--shell-init`), visual disk usage analysis (`U`), non-blocking task queues (`w`), Freedesktop.org multi-partition trash, undo/redo for file operations (`u`/`R`), and zoxide-style frecency directory jumping (`Z`).
 
 - Documentation Website: https://fyzenor.vercel.app/
 - Concise LLM Index: https://fyzenor.vercel.app/llms.txt
@@ -42,7 +42,7 @@ Fyzenor bridges raw CLI efficiency and modern desktop visual feedback while keep
 ```bash
 curl -fsSL https://raw.githubusercontent.com/Bimbok/fyzenor/main/install.sh | bash
 ```
-- Flags: `--stable` (default `main`, v4.5.0), `--beta`, `--uninstall`
+- Flags: `--stable` (default `main`, v4.6.0), `--beta`, `--uninstall`
 - Detects Lua 5.4 / 5.5, compiles via CMake, runs `ctest` unit tests, installs `fyzenor` + `fm` symlink, registers desktop entry & `fyzenor.png` icon, and generates starter configs under `~/.config/fyzenor/`.
 
 ### Manual CMake Build & Test
@@ -245,7 +245,7 @@ Drop scripts into `~/.config/fyzenor/plugins/<name>/init.lua`. Official plugins 
 - `fyzenor.set_status(msg, color)`: Update bottom status bar message
 - `fyzenor.get_current_directory()`: Return active tab directory path
 - `fyzenor.get_selected_path()`: Return highlighted item path
-- `fyzenor.get_version()`: Return `"4.5.0"`
+- `fyzenor.get_version()`: Return `"4.6.0"`
 
 ---
 
@@ -326,7 +326,7 @@ o = 'xdg-open "$f" &'
 
 ---
 
-## 14. Open With — XDG Desktop Applications (`O`)
+## 14. Open With — XDG Desktop Applications (`O`, v4.6.0)
 
 ### Purpose and controls
 - `O` opens a keyboard-driven chooser of compatible desktop applications without changing the fast normal `Enter`/`l` opener.
@@ -396,4 +396,4 @@ fyzenor/
 - `fatal error: filesystem: No such file or directory`: Upgrade to GCC 8+ / Clang 7+, or link `-lstdc++fs` on legacy toolchains.
 - Garbled icons or mojibake: Ensure a UTF-8 locale (`LANG=en_US.UTF-8`) and configure a Nerd Font in your terminal emulator.
 - Color loss inside `tmux` or Neovim `:terminal`: Fyzenor applies `hexTo256` RGB distance matching automatically; ensure `TERM` is `xterm-256color` or `tmux-256color`.
-- Verify installation & binary version: Run `fyzenor --version` (outputs `Fyzenor version 4.5.0`).
+- Verify installation & binary version: Run `fyzenor --version` (outputs `Fyzenor version 4.6.0`).

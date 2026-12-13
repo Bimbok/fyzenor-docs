@@ -152,6 +152,7 @@ const sections: DocSection[] = [
     chapterNum: "01",
     chapterTitle: "CORE ESSENTIALS",
     description: "Choose a compatible desktop app (O), open once or save the MIME default, with safe Exec expansion and terminal-app support.",
+    badge: "v4.6.0",
   },
   {
     id: "dragdrop",
@@ -349,7 +350,7 @@ export default function App() {
   // Terminal Simulator State
   const [termInput, setTermInput] = useState<string>("");
   const [termLines, setTermLines] = useState<string[]>([
-    "Fyzenor Terminal Simulator v4.5.0",
+    "Fyzenor Terminal Simulator v4.6.0",
     'Type "help" or click one of the preset commands below to test.',
     "",
   ]);
@@ -1080,7 +1081,7 @@ export default function App() {
   const handlePresetCommand = (cmd: string) => {
     let output: string[] = [];
     if (cmd === "fyzenor --version") {
-      output = ["$", "fyzenor --version", "Fyzenor version 4.5.0"];
+      output = ["$", "fyzenor --version", "Fyzenor version 4.6.0"];
     } else if (cmd === "fyzenor --help") {
       output = [
         "$",
@@ -1104,7 +1105,7 @@ export default function App() {
         '[OK] Installation completed successfully! Run "fyzenor" to start.',
       ];
     } else if (cmd === "clear") {
-      setTermLines(["Fyzenor Terminal Simulator v4.5.0", ""]);
+      setTermLines(["Fyzenor Terminal Simulator v4.6.0", ""]);
       return;
     } else if (cmd === "help") {
       output = [
@@ -1391,7 +1392,7 @@ export default function App() {
                 <div className="zen-sidebar-footer">
                   <div className="zen-footer-version">
                     <span className="zen-status-dot" />
-                    <span>v4.5.0 Stable • C++17</span>
+                    <span>v4.6.0 Stable • C++17</span>
                   </div>
                   <a
                     href="https://github.com/Bimbok/fyzenor"
@@ -1462,7 +1463,7 @@ export default function App() {
             <div className="alert-info-box">
               <Info size={20} style={{ flexShrink: 0 }} />
               <div>
-                <strong>v4.5.0 Release Highlights:</strong> Non-destructive undo/redo for file operations (<code>u</code>/<code>R</code>), zoxide-style frecency directory jumping (<code>Z</code>) with a dependency-free local fallback, a much faster thumbnail pipeline (look-ahead prefetch, 3 grid workers, no ffprobe, stdin-safe subprocesses), and live git status badges with the current branch (<code>git_status</code>).
+                <strong>v4.6.0 Release Highlights:</strong> XDG Open With (<code>O</code>) for choosing compatible desktop applications or saving MIME defaults, safe multi-file <code>Exec</code> expansion, terminal and GUI application launching, read-only archive browsing, macro shell-injection hardening, accurate subprocess exit codes, and CI-enforced unit tests.
                 <br />
                 <br />
                 <strong>v4.4.2 Release Highlights:</strong> Features the refined 2D Grid View with unified rounded cards and compact Media &amp; File Details Inspector (<code>cardW = 20</code>, zero-dep PNG/JPEG/GIF/BMP/WEBP dimension parsing), responsive small-window breakpoints &amp; live-resizing Keybindings Help (<code>?</code>), expanded Nerd Font v3 icons (APK/packages, Hyprland, Discord, PyTorch/ML weights), native Neovim integration (<code>fyzenor.nvim</code> + <code>cord.nvim</code> guide), interactive shell auto-cd wrappers via <code>--shell-init</code> (with <kbd>Q</kbd> quit-without-cd), visual disk usage (<code>U</code>), centered dynamic modals (<code>n</code>/<code>r</code>), and DEC 2026 synchronized rendering.
@@ -2462,7 +2463,7 @@ pkg install clang cmake ndk-sysroot ncurses-utils ffmpeg zip bat ripgrep`}</pre>
             <h3>Smart One-Liner Installer</h3>
             <div className="code-container">
               <div className="code-header">
-                <span>Install Stable Release (v4.5.0 - Default)</span>
+                <span>Install Stable Release (v4.6.0 - Default)</span>
                 <button
                   className="copy-btn"
                   onClick={() =>
@@ -3700,7 +3701,7 @@ status bar:  Fyzenor  demo.zip::/docs/guides`}</pre>
 
         {activeTab === "openwith" && (
           <div className="animate-fade-in">
-            <h2>Open Files with the Right Application (<code>O</code>)</h2>
+            <h2>Open Files with the Right Application (<code>O</code>) <span className="badge badge-green">v4.6.0</span></h2>
             <p>
               The normal <kbd>Enter</kbd> / <kbd>l</kbd> opener keeps its fast, familiar behavior.
               When you want a different viewer, editor, player, or browser, press <kbd>O</kbd> to
@@ -4266,7 +4267,7 @@ brew install lazygit`}
 
             <div className="terminal-simulator" style={{ margin: "1.5rem 0", padding: "1.5rem", borderRadius: "12px", background: "var(--bg-card)", border: "1px solid var(--border-color)", fontFamily: "var(--font-mono)" }}>
               <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: "1rem", borderBottom: "1px solid var(--border-color)", paddingBottom: "0.5rem" }}>
-                <span style={{ color: "var(--accent-green)", fontWeight: 700 }}>Fyzenor v4.5.0 — ~/Pictures/Wallpapers</span>
+                <span style={{ color: "var(--accent-green)", fontWeight: 700 }}>Fyzenor v4.6.0 — ~/Pictures/Wallpapers</span>
                 <span style={{ color: "var(--accent-green)", padding: "2px 8px", fontSize: "0.8rem", fontWeight: 700 }}>󰕰 Grid: V</span>
               </div>
 
@@ -5134,7 +5135,7 @@ git clone https://github.com/Bimbok/fyzenor-plugins.git ~/.config/fyzenor/plugin
                   <tr>
                     <td><code>fyzenor.get_version()</code></td>
                     <td><code>string</code></td>
-                    <td>Returns the current Fyzenor engine version (e.g. <code>"4.5.0"</code>).</td>
+                    <td>Returns the current Fyzenor engine version (e.g. <code>"4.6.0"</code>).</td>
                   </tr>
                 </tbody>
               </table>
