@@ -26,7 +26,7 @@ Fyzenor bridges raw CLI efficiency and modern desktop visual feedback while keep
 
 ### System Prerequisites
 - Core Build: C++17 compiler (`g++` 8+ or `clang++` 7+), `cmake`, `libncursesw5-dev` (or `ncurses` / `ncurses-utils`), Lua development headers (`lua5.4` or `lua5.5`).
-- Optional Runtime Tools: `ffmpeg` / `ffprobe` (video/image thumbnails & media info), `bat` / `batcat` (syntax highlighting), `ripgrep` (`rg` content search), `zip` / `unzip` / `7z` / `unrar`, `poppler-utils` (`pdftotext`), `mediainfo`, `lazygit`, `zoxide` (shared frecency backend for `Z`), `ripdrag` / `dragon`, `xclip` / `wl-copy` / `pbcopy`.
+- Optional Runtime Tools: `ffmpeg` / `ffprobe` (video/image thumbnails & media info), `bat` / `batcat` (syntax highlighting), `ripgrep` (`rg` content search), `zip` / `unzip` / `7z` / `unrar`, `poppler-utils` (`pdftotext`), `mediainfo`, `lazygit`, `zoxide` (shared frecency backend for `Z`), `ripdrag` / `dragon`, `xclip` / `wl-copy` / `pbcopy`, `xdg-utils` + `file` (XDG Open With MIME detection/default persistence).
 
 ### Distribution Packages
 - Debian / Ubuntu / Mint:
@@ -128,6 +128,7 @@ Shell init lines:
 - `l` on an archive: Enter it as a read-only directory (`h` ascends/exits)
 - `e` / `E`: Extract archive member or selection / whole archive (or empty trash bins inside Trash Manager)
 - `c`: Copy highlighted absolute path to clipboard
+- `O`: XDG Open With chooser (`Enter` open once, `d` save MIME default + open, `j`/`k` select, `Esc`/`q` cancel)
 - `I`: Interactive visual 3x3 Permissions (`chmod`) & Ownership (`chown`) editor
 - `i`: File metadata details overlay
 - `Ctrl+D`: Drag-and-drop selected files out via `ripdrag` / `dragon`
@@ -325,7 +326,44 @@ o = 'xdg-open "$f" &'
 
 ---
 
-## 14. Modular C++17 Source Layout (`fyzenor_core`)
+## 14. Open With — XDG Desktop Applications (`O`)
+
+### Purpose and controls
+- `O` opens a keyboard-driven chooser of compatible desktop applications without changing the fast normal `Enter`/`l` opener.
+- `j`/`k`, arrows, `Ctrl+N`/`Ctrl+P`: move; `g`/`G`, `PgUp`/`PgDn`: jump/page; `Enter`: open once; `d`: persist the highlighted application as the MIME default and open; `Esc`/`q`: cancel.
+- The current default is first and marked `[default]`. Terminal applications are marked `[terminal]` when they are not the default.
+
+### Selection rules
+- No multi-selection: use the focused file. Multi-selection: use all selected files, requiring one identical detected MIME type across the selection.
+- Directories are skipped; a directories-only selection produces an explanatory status message. Mixed MIME types are rejected before launching anything.
+- Archive members are virtual and cannot be passed to desktop applications; extract them first.
+
+### MIME and application discovery
+1. Detect content type with `xdg-mime query filetype PATH`, falling back to `file --brief --mime-type -- PATH`. Both commands receive shell-quoted paths and detached stdin.
+2. Scan `applications/*.desktop` in `$XDG_DATA_HOME` (default `~/.local/share`) and each `$XDG_DATA_DIRS` entry (default `/usr/local/share:/usr/share`). User/higher-priority entries win when desktop-file IDs collide.
+3. Read `mimeapps.list` in priority order from `$XDG_CONFIG_HOME`, `$XDG_CONFIG_DIRS`, and XDG data `applications/` directories. `$XDG_CURRENT_DESKTOP` variants such as `hyprland-mimeapps.list` take precedence over generic files.
+4. Parse `[Default Applications]`, `[Added Associations]`, and `[Removed Associations]`. First available default is placed first, explicit added associations follow, then other declaring applications sorted by localized name. Removed IDs are excluded.
+5. Match exact MIME declarations and `type/*` wildcards. Select `Name[locale]`, then language-only locale, then `Name`. Skip non-Application, `Hidden=true`, missing `Exec`, and unavailable `TryExec` entries. `NoDisplay=true` entries appear only for explicit default/added associations.
+
+### Safe desktop `Exec` expansion
+- Desktop `Exec` is parsed as an argument list with double-quote and backslash handling; it is not treated as an unchecked shell template. Every resulting argument is passed through `escapeShellArg()` before `/bin/sh` executes the command.
+- `%f`: one local path, launch once per selected file. `%u`: one percent-encoded `file://` URI, launch once per file.
+- `%F`: all local paths as separate arguments in one launch. `%U`: all paths as separate URIs in one launch.
+- No path/URI field: append all selected local paths in one launch.
+- `%i`: optional `--icon ICON`; `%c`: localized app name; `%k`: desktop-file path; `%%`: literal `%`; deprecated/unknown two-character field codes are removed. Optional `Path=` sets the subprocess working directory.
+- URI encoding preserves `/` and unreserved characters and percent-encodes spaces, `#`, `%`, quotes, UTF-8 bytes, and other reserved bytes.
+- Security regression tests use names containing spaces, quotes, backticks, `$()`, and shell metacharacters; filenames remain inert arguments and cannot inject commands.
+
+### Launching and default persistence
+- `Terminal=true`: suspend ncurses with the existing terminal lifecycle, run interactively in the current terminal, restore ncurses, and report a nonzero exit status if applicable.
+- `Terminal=false`: launch detached with stdin/stdout/stderr redirected, preventing stdio theft or TUI corruption.
+- `d` runs `xdg-mime default DESKTOP_ID MIME/TYPE`, normally updating `~/.config/mimeapps.list`. Failure is reported but does not prevent a one-time launch.
+- No compatible applications: `Enter` invokes the system opener (`xdg-open`, or `open` under `__APPLE__`) for each selected file.
+- Implementation is split into UI-free `src/open_with.{h,cpp}` and `FileManager::drawOpenWithOverlay()` in `fm_overlays.cpp`. Tests cover parsing, locale selection, association priority, hidden/removed/NoDisplay/TryExec filtering, wildcard declarations, all field codes, malformed commands, working directories, injection resistance, and validation of default-setting inputs.
+
+---
+
+## 15. Modular C++17 Source Layout (`fyzenor_core`)
 
 ```text
 fyzenor/
@@ -344,6 +382,7 @@ fyzenor/
 │   ├── frecency.*           # Frecency store: zoxide CLI + local fallback (Z)
 │   ├── git_status.*         # Async git status parser and worker (badges, branch)
 │   ├── archive_browser.*    # Read-only archive listing, navigation, extraction safety
+│   ├── open_with.*          # XDG apps, MIME associations, safe Exec expansion (O)
 │   ├── file_entry.*         # Entry metadata model
 │   └── utils.*              # Color engine, config/theme loaders, --shell-init emitters
 └── tests/
@@ -352,7 +391,7 @@ fyzenor/
 
 ---
 
-## 15. Troubleshooting FAQ
+## 16. Troubleshooting FAQ
 
 - `fatal error: filesystem: No such file or directory`: Upgrade to GCC 8+ / Clang 7+, or link `-lstdc++fs` on legacy toolchains.
 - Garbled icons or mojibake: Ensure a UTF-8 locale (`LANG=en_US.UTF-8`) and configure a Nerd Font in your terminal emulator.

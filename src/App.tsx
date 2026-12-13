@@ -19,6 +19,7 @@ import {
   Sparkles,
   Info,
   FolderOpen,
+  ExternalLink,
   Users,
   ChevronUp,
   Hand,
@@ -59,9 +60,9 @@ const chapters: {
   label: string;
   count: number;
 }[] = [
-  { id: "all", label: "All Topics", count: 24 },
+  { id: "all", label: "All Topics", count: 25 },
   { id: "v4.4", label: "v4.4.2", count: 8 },
-  { id: "essentials", label: "Essentials", count: 9 },
+  { id: "essentials", label: "Essentials", count: 10 },
   { id: "engine", label: "Engine", count: 5 },
   { id: "reference", label: "Reference", count: 2 },
 ];
@@ -142,6 +143,15 @@ const sections: DocSection[] = [
     chapterNum: "01",
     chapterTitle: "CORE ESSENTIALS",
     description: "Enter zip/tar/7z/rar archives like directories: navigate nested folders, stream member previews, and extract one file or everything with traversal protection.",
+  },
+  {
+    id: "openwith",
+    title: "Open With (XDG Applications)",
+    icon: <ExternalLink size={17} />,
+    chapter: "essentials",
+    chapterNum: "01",
+    chapterTitle: "CORE ESSENTIALS",
+    description: "Choose a compatible desktop app (O), open once or save the MIME default, with safe Exec expansion and terminal-app support.",
   },
   {
     id: "dragdrop",
@@ -422,6 +432,11 @@ export default function App() {
       title: "Open / Enter Directory / Enter Archive",
       desc: "Opens the selected file in your terminal-based editor (or default viewer) / enters highlighted folder / enters a supported archive as a read-only directory.",
       category: "Navigation",
+    },
+    O: {
+      title: "Open With Compatible Application",
+      desc: "Opens an XDG desktop-application chooser for the focused file or same-type multi-selection. Enter opens once; d saves the selected app as the MIME default and opens it.",
+      category: "File Operations",
     },
     g: {
       title: "Go to Top",
@@ -778,6 +793,12 @@ export default function App() {
       title: "Keyboard Controls & Shortcuts",
       keywords: "keymap keycaps navigation operations selection tabs visual mode hjkl edit rename",
       content: "Vim-style keyboard layout controls. Navigate directories with h/j/k/l. Perform batch operations using visual selection."
+    },
+    {
+      id: "openwith",
+      title: "Open With XDG Desktop Applications (O)",
+      keywords: "open with O xdg mime desktop application apps associations mimeapps.list default xdg-open xdg-mime file Exec %f %F %u %U terminal launcher",
+      content: "Choose a compatible desktop application for a file or same-type multi-selection. Enter opens once, d saves a new MIME default. Safe Exec tokenization and shell quoting, path and URI field codes, terminal applications, and system-default fallback."
     },
     {
       id: "trash",
@@ -3673,6 +3694,129 @@ status bar:  Fyzenor  demo.zip::/docs/guides`}</pre>
               disk-usage modes. Preview jobs carry an <code>overrideCmd</code> so the worker streams a
               member instead of reading a real file, and virtual paths bypass the on-disk existence
               check. Tests cover parsing, nested prefixes, traversal rejection, and command building.
+            </p>
+          </div>
+        )}
+
+        {activeTab === "openwith" && (
+          <div className="animate-fade-in">
+            <h2>Open Files with the Right Application (<code>O</code>)</h2>
+            <p>
+              The normal <kbd>Enter</kbd> / <kbd>l</kbd> opener keeps its fast, familiar behavior.
+              When you want a different viewer, editor, player, or browser, press <kbd>O</kbd> to
+              open a keyboard-driven chooser of <strong>compatible XDG desktop applications</strong>.
+              The current MIME default is placed first and marked <code>[default]</code>.
+            </p>
+
+            <div className="code-container">
+              <div className="code-header"><span>Open With overlay</span></div>
+              <pre className="code-block">{` Open With
+ report.pdf  -  application/pdf
+
+ > Document Viewer [default]       PDF Viewer
+   Firefox                         Web Browser
+   Zathura [terminal]              Document Viewer
+
+ [Enter] Open  [d] Set default + open  [Esc] Close`}</pre>
+            </div>
+
+            <h2>Chooser Controls</h2>
+            <div className="table-container">
+              <table className="doc-table">
+                <thead><tr><th>Key</th><th>Action</th></tr></thead>
+                <tbody>
+                  <tr><td><kbd>O</kbd></td><td>Open the chooser for the focused file, or for all files in the current multi-selection.</td></tr>
+                  <tr><td><kbd>j</kbd> / <kbd>k</kbd>, arrows</td><td>Move through applications. <kbd>Ctrl+N</kbd> / <kbd>Ctrl+P</kbd> work too.</td></tr>
+                  <tr><td><kbd>g</kbd> / <kbd>G</kbd>, <kbd>PgUp</kbd> / <kbd>PgDn</kbd></td><td>Jump to the first/last app or move one page through a long list.</td></tr>
+                  <tr><td><kbd>Enter</kbd></td><td>Open once with the highlighted app. Your saved default is not changed.</td></tr>
+                  <tr><td><kbd>d</kbd></td><td>Save the highlighted app as the default for this MIME type, then open the file(s).</td></tr>
+                  <tr><td><kbd>Esc</kbd> / <kbd>q</kbd></td><td>Close without launching anything or changing associations.</td></tr>
+                </tbody>
+              </table>
+            </div>
+
+            <h2>Selections and File Types</h2>
+            <ul>
+              <li>With no multi-selection, <kbd>O</kbd> uses the focused file.</li>
+              <li>With a multi-selection, every selected file must have the <strong>same detected MIME type</strong>; mixed-type selections are rejected with a status message instead of being sent to an incompatible app.</li>
+              <li>Directories are skipped because normal directory navigation already handles them. If the selection contains only directories, Fyzenor explains that Open With applies to files.</li>
+              <li>Virtual archive members cannot be opened directly. Extract the member first, then press <kbd>O</kbd> on the extracted file.</li>
+            </ul>
+
+            <h2>How Compatible Applications Are Found</h2>
+            <ol>
+              <li><strong>MIME detection:</strong> Fyzenor runs <code>xdg-mime query filetype</code>, with <code>file --brief --mime-type</code> as a fallback. File paths are quoted before either tool is invoked.</li>
+              <li><strong>Desktop entries:</strong> standard <code>applications/*.desktop</code> directories are read from <code>XDG_DATA_HOME</code> (normally <code>~/.local/share</code>) and <code>XDG_DATA_DIRS</code> (normally <code>/usr/local/share:/usr/share</code>). Higher-priority user entries override system entries with the same desktop-file ID.</li>
+              <li><strong>Associations:</strong> <code>Default Applications</code>, <code>Added Associations</code>, and <code>Removed Associations</code> are read from standard <code>mimeapps.list</code> locations under <code>XDG_CONFIG_HOME</code>, <code>XDG_CONFIG_DIRS</code>, and the XDG data directories. Desktop-specific files such as <code>hyprland-mimeapps.list</code> are recognized.</li>
+              <li><strong>Ordering:</strong> the first available default comes first, followed by explicit added associations, then other applications declaring the MIME type sorted by localized name. Exact declarations and wildcards such as <code>text/*</code> are supported.</li>
+              <li><strong>Filtering:</strong> non-application and <code>Hidden=true</code> entries are excluded; missing <code>TryExec</code> programs are skipped. <code>NoDisplay</code> apps remain available when explicitly added or selected as the default, but do not clutter the general list.</li>
+            </ol>
+
+            <h2>Desktop <code>Exec</code> Field Codes</h2>
+            <p>
+              Fyzenor implements the desktop-entry argument model instead of blindly substituting text
+              into a shell string. This also determines how multiple selected files are launched:
+            </p>
+            <div className="table-container">
+              <table className="doc-table">
+                <thead><tr><th>Field</th><th>Expansion</th><th>Multi-file behavior</th></tr></thead>
+                <tbody>
+                  <tr><td><code>%f</code></td><td>One local filesystem path</td><td>Launch once per selected file</td></tr>
+                  <tr><td><code>%u</code></td><td>One percent-encoded <code>file://</code> URI</td><td>Launch once per selected file</td></tr>
+                  <tr><td><code>%F</code></td><td>All local paths as separate arguments</td><td>One launch for the whole selection</td></tr>
+                  <tr><td><code>%U</code></td><td>All paths as separate <code>file://</code> URIs</td><td>One launch for the whole selection</td></tr>
+                  <tr><td>No file field</td><td>Paths are appended as arguments</td><td>One launch for the whole selection</td></tr>
+                </tbody>
+              </table>
+            </div>
+            <p>
+              <code>%i</code> expands to <code>--icon</code> and the desktop icon when present;
+              <code>%c</code> supplies the application name, <code>%k</code> the desktop-file path,
+              and <code>%%</code> a literal percent sign. Deprecated/unknown field codes are removed.
+              The optional desktop <code>Path</code> working directory is honored.
+            </p>
+
+            <div className="code-container">
+              <div className="code-header"><span>Example desktop entry</span></div>
+              <pre className="code-block">{`[Desktop Entry]
+Type=Application
+Name=My Image Viewer
+Exec=my-viewer --new-window %F
+MimeType=image/png;image/jpeg;
+Terminal=false
+# Optional: TryExec=my-viewer`}</pre>
+            </div>
+
+            <h2>Filename and Command Safety</h2>
+            <p>
+              Desktop <code>Exec</code> values are <strong>argument lists, not shell snippets</strong>.
+              Fyzenor tokenizes double quotes and backslash escapes, expands field codes into separate
+              arguments, and shell-quotes every resulting argument. Spaces, single/double quotes,
+              backticks, dollar signs, newlines, and command substitutions in filenames therefore stay
+              literal data. URI expansion also percent-encodes spaces, <code>#</code>, <code>%</code>,
+              and non-ASCII bytes. Tests include hostile names such as
+              <code>$(touch PWNED) `id` \"quoted\".txt</code> and verify that no injected command runs.
+            </p>
+
+            <h2>Terminal Apps, GUI Apps, and Fallbacks</h2>
+            <ul>
+              <li><strong><code>Terminal=true</code>:</strong> Fyzenor suspends ncurses, runs the application in the current terminal, then restores the interface. Interactive terminal editors and viewers work without an extra terminal window.</li>
+              <li><strong><code>Terminal=false</code>:</strong> graphical applications launch detached with stdin, stdout, and stderr redirected, so they do not consume Fyzenor keystrokes or draw over the TUI.</li>
+              <li><strong>No registered app:</strong> the chooser offers the system opener instead—<code>xdg-open</code> on Linux/Unix or <code>open</code> on macOS.</li>
+              <li><strong>Saving a default:</strong> <kbd>d</kbd> uses <code>xdg-mime default APPLICATION.desktop MIME/TYPE</code>, normally updating <code>~/.config/mimeapps.list</code>. If persistence fails, Fyzenor still attempts the one-time launch and reports the error.</li>
+            </ul>
+
+            <h2>Internals and Tests</h2>
+            <p>
+              <code>src/open_with.h</code> / <code>src/open_with.cpp</code> contain environment
+              discovery, desktop-entry parsing, association precedence, MIME detection, safe field-code
+              expansion, and default persistence independently of ncurses. The overlay in
+              <code>fm_overlays.cpp</code> only handles selection, drawing, and terminal suspension.
+              Unit tests cover localized names, hidden and removed entries, user-over-system priority,
+              defaults and added associations, wildcard MIME declarations, all path/URI field codes,
+              malformed <code>Exec</code> quoting, working directories, and command-injection resistance.
+              End-to-end tests use isolated XDG directories and recorder applications to verify launch
+              counts and default persistence without changing the host desktop configuration.
             </p>
           </div>
         )}
