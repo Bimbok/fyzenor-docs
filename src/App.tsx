@@ -20,6 +20,7 @@ import {
   Info,
   FolderOpen,
   ExternalLink,
+  Maximize2,
   Users,
   ChevronUp,
   Hand,
@@ -60,9 +61,9 @@ const chapters: {
   label: string;
   count: number;
 }[] = [
-  { id: "all", label: "All Topics", count: 25 },
+  { id: "all", label: "All Topics", count: 26 },
   { id: "v4.4", label: "v4.4.2", count: 8 },
-  { id: "essentials", label: "Essentials", count: 10 },
+  { id: "essentials", label: "Essentials", count: 11 },
   { id: "engine", label: "Engine", count: 5 },
   { id: "reference", label: "Reference", count: 2 },
 ];
@@ -153,6 +154,15 @@ const sections: DocSection[] = [
     chapterTitle: "CORE ESSENTIALS",
     description: "Choose a compatible desktop app (O), open once or save the MIME default, with safe Exec expansion and terminal-app support.",
     badge: "v4.6.0",
+  },
+  {
+    id: "viewer",
+    title: "Full-Screen Preview",
+    icon: <Maximize2 size={17} />,
+    chapter: "essentials",
+    chapterNum: "01",
+    chapterTitle: "CORE ESSENTIALS",
+    description: "Expand text, directories, archives, PDFs, and media into a scrollable full-terminal viewer with wrapping and line numbers (F / F7).",
   },
   {
     id: "dragdrop",
@@ -458,6 +468,16 @@ export default function App() {
       title: "Fuzzy Find",
       desc: "Fuzzy searches file and directory names inside the current folder.",
       category: "Navigation",
+    },
+    F: {
+      title: "Full-Screen Preview",
+      desc: "Expands the selected preview into a full-terminal viewer with scrolling, paging, optional line numbers, and UTF-8/ANSI-aware wrapping. F7 is an alias.",
+      category: "View",
+    },
+    F7: {
+      title: "Full-Screen Preview (Alias)",
+      desc: "Opens the same full-screen preview as F, including asynchronous text, directory, archive-member, PDF, and media content.",
+      category: "View",
     },
     w: {
       title: "Show Active Tasks",
@@ -794,6 +814,12 @@ export default function App() {
       title: "Keyboard Controls & Shortcuts",
       keywords: "keymap keycaps navigation operations selection tabs visual mode hjkl edit rename",
       content: "Vim-style keyboard layout controls. Navigate directories with h/j/k/l. Perform batch operations using visual selection."
+    },
+    {
+      id: "viewer",
+      title: "Full-Screen Scrollable Preview (F / F7)",
+      keywords: "full screen preview viewer F F7 scroll line numbers wrap ANSI UTF-8 text code PDF directory archive image video kitty async resize",
+      content: "Expand the selected file into a full-terminal viewer. Scroll with j/k, page with PgUp/PgDn, toggle line numbers with n and wrapping with w. Reuses asynchronous previews and restores the side pane on exit."
     },
     {
       id: "openwith",
@@ -3695,6 +3721,120 @@ status bar:  Fyzenor  demo.zip::/docs/guides`}</pre>
               disk-usage modes. Preview jobs carry an <code>overrideCmd</code> so the worker streams a
               member instead of reading a real file, and virtual paths bypass the on-disk existence
               check. Tests cover parsing, nested prefixes, traversal rejection, and command building.
+            </p>
+          </div>
+        )}
+
+        {activeTab === "viewer" && (
+          <div className="animate-fade-in">
+            <h2>Full-Screen Scrollable Preview (<code>F</code> / <code>F7</code>)</h2>
+            <p>
+              The side preview is ideal for browsing, but long source files, logs, directory listings,
+              and large images often need the whole terminal. Press <kbd>F</kbd> or <kbd>F7</kbd> on
+              any selected entry to expand its preview into a dedicated full-screen viewer. Closing
+              the viewer returns to the same file and restores the normal side preview.
+            </p>
+            <p>
+              Both keys perform the same action. <kbd>F7</kbd> remains available as a built-in
+              alternative if you assign <kbd>F</kbd> to a custom macro in <code>keys.toml</code>.
+            </p>
+
+            <div className="code-container">
+              <div className="code-header"><span>Text viewer</span></div>
+              <pre className="code-block">{`╭─ Full Preview ─────────────────────────────────────────── 1-19/3000 ─╮
+│ long-file.cpp  -  /home/user/project/long-file.cpp                     │
+│─────────────────────────────────────────────────────────────────────────│
+│  1  #include <iostream>                                                │
+│  2  int main() {                                                       │
+│  3      std::cout << "Full-screen, wrapped previews";                  │
+│ ...                                                                    │
+│ [q/F/F7] Close [j/k] Scroll [PgUp/Dn] Page [n] Numbers:on [w] Wrap:on  │
+╰─────────────────────────────────────────────────────────────────────────╯`}</pre>
+            </div>
+
+            <h2>Viewer Controls</h2>
+            <div className="table-container">
+              <table className="doc-table">
+                <thead><tr><th>Key</th><th>Action</th></tr></thead>
+                <tbody>
+                  <tr><td><kbd>F</kbd> / <kbd>F7</kbd></td><td>Open full preview; either key also closes it.</td></tr>
+                  <tr><td><kbd>q</kbd> / <kbd>Esc</kbd></td><td>Close and return to the file browser.</td></tr>
+                  <tr><td><kbd>j</kbd> / <kbd>k</kbd>, arrows</td><td>Scroll one display row down or up.</td></tr>
+                  <tr><td><kbd>PgDn</kbd> / <kbd>PgUp</kbd></td><td>Move one viewport down or up.</td></tr>
+                  <tr><td><kbd>Space</kbd></td><td>Page down through text.</td></tr>
+                  <tr><td><kbd>Ctrl+D</kbd> / <kbd>Ctrl+U</kbd></td><td>Move half a page down or up while the viewer is active.</td></tr>
+                  <tr><td><kbd>g</kbd> / <kbd>G</kbd>, <kbd>Home</kbd> / <kbd>End</kbd></td><td>Jump to the first row or the final viewport.</td></tr>
+                  <tr><td><kbd>n</kbd></td><td>Toggle original source line numbers. Wrapped continuation rows do not repeat the number.</td></tr>
+                  <tr><td><kbd>w</kbd></td><td>Toggle wrapping. Off keeps one display row per source line and truncates at the right edge.</td></tr>
+                </tbody>
+              </table>
+            </div>
+
+            <h2>Supported Preview Content</h2>
+            <div className="table-container">
+              <table className="doc-table">
+                <thead><tr><th>Content</th><th>Full-screen behavior</th></tr></thead>
+                <tbody>
+                  <tr><td>Text and source code</td><td>Uses the existing asynchronous <code>bat</code>/<code>batcat</code> or plain-text loader with syntax styling preserved. Up to 3,000 producer lines.</td></tr>
+                  <tr><td>Directories</td><td>Sorted names with file icons, directory markers, and symlink targets; hidden-file preference is respected. Capped at 10,000 entries.</td></tr>
+                  <tr><td>Archive members</td><td>Streams the selected member through <code>bsdtar</code>, <code>unzip</code>, <code>7z</code>, or <code>tar</code> without extracting it to disk.</td></tr>
+                  <tr><td>Archives, audio, and PDFs</td><td>Reuses their existing metadata/text producers. PDF previews retain the current first-three-page limit.</td></tr>
+                  <tr><td>Images and video frames</td><td>Generates a new thumbnail at full-terminal dimensions and centers it with its original aspect ratio using Kitty graphics.</td></tr>
+                  <tr><td>Binary files</td><td>Shows the existing binary-file information instead of dumping unsafe terminal bytes.</td></tr>
+                </tbody>
+              </table>
+            </div>
+
+            <h2>UTF-8 and ANSI-Aware Wrapping</h2>
+            <p>
+              Full-screen text jobs disable producer-side <code>bat --wrap</code> and fallback-line
+              truncation. Wrapping therefore happens in one place—the viewer—and the
+              <kbd>w</kbd> toggle produces a real layout change instead of revealing lines that were
+              already wrapped for the side pane.
+            </p>
+            <ul>
+              <li>UTF-8 codepoints are kept intact when a row is split.</li>
+              <li>ANSI CSI and OSC sequences consume zero visible columns.</li>
+              <li>Active SGR styling is carried into wrapped continuation rows, preserving syntax colors.</li>
+              <li>Line-number metadata maps every display row back to its original source line.</li>
+              <li>Scroll offsets are clamped against the wrapped row count and current viewport.</li>
+            </ul>
+
+            <h2>Asynchronous Lifecycle and Resizing</h2>
+            <p>
+              The viewer reuses <code>startAsyncPreview()</code> and the existing preview worker rather
+              than introducing another loader or subprocess path. While a job is running, a progress
+              screen allows <kbd>q</kbd>, <kbd>Esc</kbd>, <kbd>F</kbd>, or <kbd>F7</kbd> to leave.
+              Closing starts a fresh side-sized request; stale full-screen results are discarded by the
+              normal request-ID rules. The side pane is not left displaying a thumbnail generated for
+              the full terminal.
+            </p>
+            <p>
+              Terminal resize events recreate the layout and restart asynchronous content at the new
+              dimensions. Kitty placements are cleared on entry and exit so stale images cannot remain
+              over text or grid thumbnails. The feature also works from grid view, dual-pane mode, or
+              when the normal side preview is hidden; those modes simply have no side preview to restore.
+            </p>
+
+            <h2>Current Limits</h2>
+            <ul>
+              <li>Media is aspect-fit to the available terminal area; cropped/panning zoom is not included.</li>
+              <li>Video full preview displays a generated frame, not real-time playback.</li>
+              <li>Media previews on MTP/GVFS remain unavailable, matching the side preview.</li>
+              <li>Existing producer limits still apply: archive-member text is capped at 300 lines, PDF text covers the first three pages, and normal text uses the preview worker’s line cap.</li>
+              <li>Word, Excel, and PowerPoint documents still require an external opener when no text producer exists.</li>
+            </ul>
+
+            <h2>Reusable Implementation and Tests</h2>
+            <p>
+              <code>src/text_viewer.h</code> / <code>src/text_viewer.cpp</code> form a UI-free layout
+              module for wrapped rows, source-line mapping, ANSI handling, and scroll bounds.
+              <code>src/fm_viewer.cpp</code> owns ncurses input/output and preview restoration, while
+              <code>PreviewJob::fullScreen</code> changes only producer wrapping behavior. Unit tests
+              cover ASCII and UTF-8 wrapping, empty lines, SGR continuation, unwrapped layouts,
+              invalid widths, scroll clamping, and line-number digit widths. Live tests exercise both
+              keys, long text, wrap toggles, directories, archive members, media, and side-preview
+              restoration; ASan/UBSan and TSan suites pass.
             </p>
           </div>
         )}

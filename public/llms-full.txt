@@ -110,6 +110,7 @@ Shell init lines:
 - `F2`: Toggle Dual-Pane side-by-side browsing (`Ctrl+G` grow, `Ctrl+B`/`Ctrl+H` shrink pane width)
 - `F3` / `F4` / `F6`: Toggle Preview / Parent / Bookmarks panes
 - `F5` / `Ctrl+R`: Force reload directory, clear size/item caches, reload `theme.toml`
+- `F` / `F7`: Full-screen scrollable preview (`j`/`k`, paging, `n` line numbers, `w` wrap, `q`/`Esc` close)
 - `s`: Cycle sort order (`Name` -> `Size Desc` -> `Date Modified Desc`) while keeping cursor locked to selected entry
 - `.`: Toggle hidden dotfiles
 - `P`: Toggle directory pin in `~/.fm_pins`
@@ -363,7 +364,36 @@ o = 'xdg-open "$f" &'
 
 ---
 
-## 15. Modular C++17 Source Layout (`fyzenor_core`)
+## 15. Full-Screen Scrollable Preview (`F` / `F7`)
+
+### Opening and controls
+- `F` or `F7` opens the selected entry in a full-terminal preview; either key, `q`, or `Esc` closes it. F7 remains a built-in alias if F is assigned to a custom macro.
+- Text navigation: `j`/`k` or arrows (one display row), `PgDn`/`PgUp` (viewport), `Space` (page down), `Ctrl+D`/`Ctrl+U` (half page), `g`/`G` and `Home`/`End` (top/final viewport).
+- `n` toggles original source line numbers; wrapped continuation rows leave the number blank. `w` toggles wrapping; off uses one display row per source line with right-edge truncation.
+
+### Content and producer limits
+- Text/source: existing async `bat`/`batcat` or plain-text producer with ANSI syntax styling, up to 3,000 lines.
+- Directories: sorted icon/name listing with symlink targets and current hidden-file preference, capped at 10,000 entries.
+- Archive members: streamed through existing archive commands without temporary extraction, capped at 300 lines. Archive directories show informational content.
+- PDF/audio/archive files: reuse existing metadata/text producers; PDF remains limited to its first three pages.
+- Images/video: generates a new full-terminal thumbnail, centers it with aspect-fit Kitty graphics, and does not stretch the side-pane thumbnail. Video remains a generated frame, not playback. Cropped/panning zoom and MTP/GVFS media are not available.
+- Binary content remains informational rather than emitting unsafe bytes; document types without a text producer require an external opener.
+
+### Wrapping, asynchronous lifecycle, and resize
+- `PreviewJob::fullScreen` selects `bat --wrap=never` and disables fallback-line truncation only for full-screen jobs. Side-pane jobs retain producer wrapping/truncation.
+- `src/text_viewer.{h,cpp}` is a UI-free layout engine. It preserves UTF-8 codepoints, treats ANSI CSI/OSC sequences as zero-width, carries active SGR styling into wrapped continuations, maps display rows to source lines, and clamps top-row offsets against viewport size.
+- `src/fm_viewer.cpp` owns the ncurses viewer, directory listing, media placement, input, and restoration. It reuses `startAsyncPreview()` rather than duplicating loaders.
+- While generating, the viewer remains closable. On exit it clears direct Kitty placements and starts a side-sized request when a side preview exists; stale full-screen results are discarded by request ID. Grid, dual-pane, and hidden-preview modes work without side restoration.
+- `KEY_RESIZE` rebuilds the viewport and restarts async content at the new dimensions. Closing too-small windows exits safely.
+
+### Verification
+- Unit tests cover ASCII/UTF-8 wrapping, empty lines, ANSI SGR continuation, unwrapped layouts, invalid widths, scroll bounds, and decimal line-number widths.
+- Live Kitty tests verify F and F7, long-text scroll/wrap toggles (61 wrapped rows versus 60 unwrapped in the fixture), line numbers, directories, archive members, image display, and side-preview restoration.
+- Warning-free build, CTest, ASan/UBSan, and TSan pass.
+
+---
+
+## 16. Modular C++17 Source Layout (`fyzenor_core`)
 
 ```text
 fyzenor/
@@ -377,6 +407,8 @@ fyzenor/
 │   ├── fm_ops.cpp           # File ops, trash, delta copy, ripgrep process-group search
 │   ├── fm_overlays.cpp      # Modals, Task Queue, Trash Manager, Mounts, Disk Usage
 │   ├── fm_workers.cpp       # Thread pool, PNG/JPEG/GIF/BMP/WEBP header parser, inotify
+│   ├── fm_viewer.cpp        # Full-screen preview UI and side-preview restoration (F/F7)
+│   ├── text_viewer.*        # UTF-8/ANSI wrapping and scroll layout for the full viewer
 │   ├── plugin_manager.*     # Embedded Lua 5.4 / 5.5 plugin runtime
 │   ├── undo_history.*       # Undo/redo operation history (u / R)
 │   ├── frecency.*           # Frecency store: zoxide CLI + local fallback (Z)
@@ -391,7 +423,7 @@ fyzenor/
 
 ---
 
-## 16. Troubleshooting FAQ
+## 17. Troubleshooting FAQ
 
 - `fatal error: filesystem: No such file or directory`: Upgrade to GCC 8+ / Clang 7+, or link `-lstdc++fs` on legacy toolchains.
 - Garbled icons or mojibake: Ensure a UTF-8 locale (`LANG=en_US.UTF-8`) and configure a Nerd Font in your terminal emulator.
